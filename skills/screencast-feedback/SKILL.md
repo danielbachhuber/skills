@@ -149,9 +149,13 @@ screenshot paths as text, and the `path:line` references when there are any.
 Its draft is the item written as an issue body, following the `draft-issue-description`
 skill. Its buttons are:
 
-- **Create issue**: a `message` action that drafts the issue in `~/projects/drafts/`
-  for the user to confirm before it is filed. Its text says to crop each screenshot
-  before attaching it (below).
+- **Create issue**: a `message` action that files the issue. The card is where the
+  user reviews and edits the issue, so pressing the button is their confirmation: its
+  text says to file the issue now with `gh issue create`, using the issue body as the
+  user left it (`{draft}`) word for word, the title, the repository, and the
+  milestone if there is one, and to reply with the issue's link. It does not ask for
+  another draft in `~/projects/drafts/` to confirm. It also says to crop each
+  screenshot first (below) and upload the crops with `--attach`.
 - **Fix in a thread**: a `thread` action in the bb project that holds the product's
   code, on its default branch. Its prompt names the change, quotes the person, and
   gives the screenshot paths. When you can't tell which project that is, leave the
