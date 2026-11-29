@@ -25,7 +25,7 @@ Run it in the background. It checks for an embedded text subtitle track first an
 its timestamps when it can extract text. Otherwise it transcribes audio with the local
 Whisper `turbo` model, which takes about as long as the recording or a little longer.
 Nothing leaves the machine. Pass `--language en` when you know the language, `--out <dir>` to choose where output goes
-(default `/tmp/screencast-feedback/<video name>/`), and `--no-transcript` for a silent
+(default `~/projects/drafts/screencast-feedback-<video name>/`), and `--no-transcript` for a silent
 recording.
 
 It needs `ffmpeg` and `ffprobe`. When no usable text subtitle track exists and the
@@ -79,9 +79,10 @@ docstring at the top of `report.py` gives, then render it:
 python3 ~/.claude/skills/screencast-feedback/report.py <out>/feedback.json
 ```
 
-It writes `feedback.md` beside the JSON, and `report.html` with a `report-media/`
-folder of the screenshots it shows to `~/projects/drafts/screencast-feedback-<video
-name>/`. When the user names another place for the report, pass it as `--html-dir`. The report documents every
+It writes `feedback.md` and `report.html` beside the JSON, so the frames, transcript,
+and report all live in one folder. When the user names another place for the report,
+pass it as `--html-dir`, and the screenshots it shows are copied there into
+`report-media/`. The report documents every
 item with its screenshots, and the Keep, Unclear, and Also on screen lists. Make it
 every time, whatever else the user asked for: issues, a to-do list, or a fix. Edit
 `feedback.json` and run the script again rather than editing either output by hand.
@@ -165,8 +166,8 @@ In chat, say how many items there are and where `feedback.md` and `report.html` 
 Without Impromptu UI, print the items in chat with their screenshot links.
 
 The recording and the extracted screenshots can show private data such as bookmarks,
-other tabs, and notifications. Keep them in `/tmp` and the report's folder in
-`~/projects/drafts/`, and do not commit or attach them
+other tabs, and notifications. Keep them in the output folder in `~/projects/drafts/`,
+and do not commit or attach them
 anywhere unless the user asks.
 
 ## Crop screenshots before they go into an issue
@@ -175,7 +176,7 @@ Before an issue draft attaches a screenshot, crop out the browser's tab strip, a
 bar, and bookmarks bar, which show the user's other tabs and bookmarks. Open the
 screenshot, find the first row of the page itself, and crop from there down. Save the
 crop beside the draft, in `~/projects/drafts/<draft-name>-media/`, and leave the
-original in `/tmp` untouched:
+original in the output folder untouched:
 
 ```bash
 magick <frame>.jpg -crop +0+<top> +repage ~/projects/drafts/<draft-name>-media/<name>.jpg

@@ -4,7 +4,7 @@
     python3 extract.py <video> [--out DIR] [--language en] [--model turbo]
                        [--change 0.002] [--min-gap 2.0] [--max-frames 80]
 
-Writes to DIR (default /tmp/screencast-feedback/<video-stem>/):
+Writes to DIR (default ~/projects/drafts/screencast-feedback-<video-stem>/):
 
     timeline.md      screenshots and transcript interleaved in time order; read this first
     transcript.txt   the transcript alone, one timestamped line per segment
@@ -268,7 +268,7 @@ def main():
     if not video.is_file():
         sys.exit(f"Not a file: {video}")
     stem = re.sub(r"[^A-Za-z0-9._-]+", "-", video.stem).strip("-")
-    out_dir = (args.out or Path("/tmp/screencast-feedback") / stem).expanduser().resolve()
+    out_dir = (args.out or Path.home() / "projects" / "drafts" / f"screencast-feedback-{stem}").expanduser().resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in ("transcript.json", "transcript.txt"):
         (out_dir / name).unlink(missing_ok=True)

@@ -3,12 +3,10 @@
 
     python3 report.py <feedback.json> [--html-dir DIR]
 
-Writes feedback.md beside feedback.json, and report.html plus report-media/ (copies of
-every screenshot the report shows) to DIR, which defaults to
-~/projects/drafts/screencast-feedback-<video name>/. The video name comes from "video"
-in the JSON, or the name of the directory feedback.json is in. The
-HTML refers to its screenshots by relative path, so report.html and report-media/
-move together.
+Writes feedback.md and report.html beside feedback.json, or report.html to DIR when
+--html-dir is given. The HTML refers to its screenshots by relative path. Screenshots
+already inside the report's directory, such as frames/ from extract.py, are used where
+they are; any others are copied into report-media/. Move the directory as a whole.
 
 feedback.json:
 
@@ -19,7 +17,7 @@ feedback.json:
         "title": "Replace 'Back to asking' with a back button",
         "kind": "usability",             bug | usability | visual design | missing feature | question
         "when": ["01:21", "02:40"],
-        "screenshots": ["/tmp/screencast-feedback/x/frames/014-01m21s.jpg"],
+        "screenshots": ["~/projects/drafts/screencast-feedback-x/frames/014-01m21s.jpg"],
         "what_happened": "...",
         "code": ["src/Panel.tsx:42"],                  optional
         "quote": "...",
@@ -96,9 +94,11 @@ def as_list(v):
 
 
 class Media:
-    """Copies each screenshot into report-media/ once and returns its relative path."""
+    """Returns each screenshot's path relative to the report, copying it into
+    report-media/ first when it is not already inside the report's directory."""
 
     def __init__(self, html_dir):
+        self.root = html_dir.resolve()
         self.dir = html_dir / "report-media"
         self.seen = {}
 
@@ -109,6 +109,12 @@ class Media:
         if not src.is_file():
             print(f"Screenshot not found: {src}", file=sys.stderr)
             return None
+        try:
+            rel = src.resolve().relative_to(self.root).as_posix()
+            self.seen[str(src)] = rel
+            return rel
+        except ValueError:
+            pass
         self.dir.mkdir(parents=True, exist_ok=True)
         name = src.name
         n = 1
@@ -220,9 +226,7 @@ def main():
     ap.add_argument("--html-dir", type=Path)
     args = ap.parse_args()
     data = json.loads(args.feedback.read_text())
-    stem = Path(data["video"]).stem if data.get("video") else args.feedback.resolve().parent.name
-    default = Path.home() / "projects" / "drafts" / f"screencast-feedback-{stem}"
-    html_dir = (args.html_dir or default).expanduser()
+    html_dir = (args.html_dir or args.feedback.parent).expanduser()
     html_dir.mkdir(parents=True, exist_ok=True)
     media_dir = html_dir / "report-media"
     if media_dir.exists():
