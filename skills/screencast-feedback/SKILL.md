@@ -161,9 +161,8 @@ skill. Its buttons are:
   **Create issue** kept as "Create issue instead". Like Create issue, pressing it is
   the user's confirmation: its text says to post the comment now with
   `gh issue comment`, using `{draft}` word for word, and to reply with the comment's
-  link. It does not ask for a draft in `~/projects/drafts/` to confirm. `gh issue
-  comment` has no `--attach`, so its text says to crop the screenshots and leave
-  them out of the comment, and to say in the reply which ones to drag in by hand.
+  link. It does not ask for a draft in `~/projects/drafts/` to confirm. It also says
+  to crop each screenshot first (below) and upload the crops with `--attach`.
 - **Fix in a thread**: a `thread` action in the bb project that holds the product's
   code, on its default branch. Its prompt names the change, quotes the person, and
   gives the screenshot paths. When you can't tell which project that is, leave the
