@@ -22,7 +22,12 @@ feedback.json:
         "code": ["src/Panel.tsx:42"],                  optional
         "quote": "...",
         "suggested_change": "...",
-        "check": "..."                                 optional
+        "check": "...",                                optional
+        "outcome": {                                   optional, set once the user acts
+          "status": "filed",             filed | commented | dropped | merged
+          "url": "https://github.com/o/r/issues/12",   the issue or comment, when there is one
+          "note": "..."                  optional: why it was dropped, or which item it merged into
+        }
       }],
       "keep": [{"text": "...", "when": ["00:40"], "screenshots": []}],
       "unclear": [...],                                same shape as keep
@@ -140,6 +145,18 @@ def shots_html(paths, media, caption_first="best match"):
     return f'<div class="shots">{"".join(figs)}</div>' if figs else ""
 
 
+def outcome_text(it):
+    o = it.get("outcome") or {}
+    if not o.get("status"):
+        return ""
+    text = o["status"].capitalize()
+    if o.get("url"):
+        text += f": {o['url']}"
+    if o.get("note"):
+        text += f". {o['note']}"
+    return text
+
+
 def render_html(data, media):
     items = data.get("items", [])
     title = data.get("title") or "Screencast feedback"
@@ -155,13 +172,18 @@ def render_html(data, media):
             f'<li><a href="#item-{i}">{esc(it.get("title"))}</a></li>'
             for i, it in enumerate(items, 1)) + "</ol></nav>")
     for i, it in enumerate(items, 1):
-        tags = [it.get("kind")] + as_list(it.get("when"))
+        tags = [it.get("kind")] + as_list(it.get("when")) + [(it.get("outcome") or {}).get("status")]
         out.append(f'<article id="item-{i}"><h2>{i}. {esc(it.get("title"))}</h2>'
                    '<div class="tags">' + "".join(
                        f'<span class="tag">{esc(t)}</span>' for t in tags if t) + "</div>")
         if it.get("quote"):
             out.append(f"<blockquote>{esc(it['quote'])}</blockquote>")
         out.append("<dl>")
+        if outcome_text(it):
+            o = it["outcome"]
+            link = f' <a href="{esc(o["url"])}">{esc(o["url"])}</a>' if o.get("url") else ""
+            note = f". {esc(o['note'])}" if o.get("note") else ""
+            out.append(f"<dt>Outcome</dt><dd>{esc(o['status'].capitalize())}{link}{note}</dd>")
         for key, label in [("what_happened", "What happened"),
                            ("suggested_change", "Suggested change"), ("check", "Check")]:
             if it.get(key):
@@ -190,7 +212,8 @@ def render_md(data):
     out = [f"# {data.get('title') or 'Screencast feedback'}", ""]
     for i, it in enumerate(items, 1):
         out += [f"## {i}. {it.get('title', '')}", ""]
-        fields = [("Kind", it.get("kind")), ("When", ", ".join(as_list(it.get("when"))))]
+        fields = [("Kind", it.get("kind")), ("When", ", ".join(as_list(it.get("when")))),
+                  ("Outcome", outcome_text(it))]
         out += [f"- **{k}**: {v}" for k, v in fields if v]
         shots = as_list(it.get("screenshots"))
         if shots:

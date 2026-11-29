@@ -1,6 +1,6 @@
 ---
 name: screencast-feedback
-description: Use when the user shares a screen recording or screencast (.mp4, .mov, .webm, such as a CleanShot or QuickTime recording) of someone using an app, site, or design while talking through it, and wants it turned into feedback, issues, a to-do list, or a transcript with screenshots.
+description: Use when the user shares a screen recording or screencast (.mp4, .mov, .webm, such as a CleanShot or QuickTime recording) of someone using an app, site, or design while talking through it, and wants it turned into feedback, issues, a to-do list, or a transcript with screenshots. When the session should also be written up as a usability test snapshot kept with customer interviews, use process-usability-testing, which runs this skill first.
 argument-hint: <path to video>
 ---
 
@@ -14,6 +14,10 @@ The person recording is usually thinking out loud: they try something, react, ch
 their mind, and move on. The transcript alone loses what they were looking at ("this
 should be a back button"), and the screenshots alone lose why it mattered. The work is
 pairing the two and keeping only what they meant.
+
+When the user wants the session kept as a usability test snapshot beside their customer
+interviews, the `process-usability-testing` skill writes it from this skill's output
+folder. Run this skill first, as usual.
 
 ## 1. Extract
 
@@ -194,6 +198,13 @@ If the note shows the item is wrong, move it to **Unclear** with the reason. Run
 `report.py` again so `feedback.md` and the report match, republish the cards under the
 same key, and reply in one line saying what changed.
 
+Record what happened to each item in `feedback.json`, so a later thread can read it
+without this thread's view, which only this thread can open. After filing an issue,
+posting a comment, or dropping or merging an item, set the item's `outcome` (its shape
+is in `report.py`'s docstring) with the issue or comment URL, or the reason it was
+dropped or which item it merged into. Then run `report.py` again and republish the
+cards.
+
 In chat, say how many items there are and where `feedback.md` and `report.html` are.
 
 Without Impromptu UI, print the items in chat with their screenshot links.
@@ -205,19 +216,27 @@ anywhere unless the user asks.
 
 ## Crop screenshots before they go into an issue or pull request
 
-Before an issue, comment, or pull request attaches a screenshot, crop out the
-browser's tab strip, address bar, and bookmarks bar, which show the user's other tabs
-and bookmarks. Open the
-screenshot, find the first row of the page itself, and crop from there down. Save the
-crop beside the draft, in `~/projects/drafts/<draft-name>-media/`, and leave the
-original in the output folder untouched:
+Before an issue, comment, or pull request attaches a screenshot, crop it to the app
+window's page area on all four sides. That cuts the browser's tab strip, address bar,
+and bookmarks bar, which show the user's other tabs and bookmarks, and the desktop
+around the window, such as the macOS menu bar, the Dock, and other windows.
+
+Measure the crop once per recording, on one screenshot: open it and find the page's
+left, top, right, and bottom edges, in pixels. Screenshots from the same recording
+share the crop. Save each crop beside the draft, in
+`~/projects/drafts/<draft-name>-media/`, and leave the original in the output folder
+untouched:
 
 ```bash
-magick <frame>.jpg -crop +0+<top> +repage ~/projects/drafts/<draft-name>-media/<name>.jpg
+magick <frame>.jpg -crop <width>x<height>+<left>+<top> +repage -quality 82 ~/projects/drafts/<draft-name>-media/<name>.jpg
 ```
 
-`<top>` is that row's distance from the top of the image, in pixels. Screenshots from
-the same recording share a crop, so measure it once. Open the cropped image to check
-that the page's own top edge is still there and nothing of the browser is. Use
-`magick`, not `sips`, which crops around the center. If the recording is of a
-desktop app with no browser around it, crop only what is not part of the app.
+`<width>` is right minus left, and `<height>` is bottom minus top. On one recording's
+1568px-wide frames, the crop was `-crop 1336x675+49+231`. Open each cropped image to
+check that all four of the page's edges are still there and nothing of the browser
+or desktop is. Use `magick`, not `sips`, which crops around the center. If the
+recording is of a desktop app with no browser around it, crop to the app's window.
+
+Keep each crop small: a JPEG at quality 80 to 85, at its cropped size, which is
+usually under 100 KB. Don't resize it smaller than the crop, since text in the app
+has to stay readable.

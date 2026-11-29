@@ -1,6 +1,6 @@
 ---
 name: process-customer-interview
-description: Use when the user shares a customer interview, user interview, or discovery call transcript, such as a Google Doc from Google Meet's transcript or Gemini notes, a pasted transcript, or a local file, and wants it written up, summarized, processed, or turned into an interview snapshot, notes, opportunities, or insights.
+description: Use when the user shares a customer interview, user interview, or discovery call transcript, such as a Google Doc from Google Meet's transcript or Gemini notes, a pasted transcript, or a local file, and wants it written up, summarized, processed, or turned into an interview snapshot, notes, opportunities, or insights. When the person used the product during the session, such as a usability test or trying the app while sharing their screen, also use process-usability-testing. For a screen recording that only needs to become feedback or issues, use screencast-feedback.
 argument-hint: <Google Doc URL, file path, or pasted transcript> [target folder or file]
 ---
 
@@ -17,6 +17,16 @@ The snapshot links to the transcript. It never copies the transcript in. Every q
 is verbatim, and every opportunity and insight points to the quote it came from. Before
 the snapshot is done, the user goes through the whole transcript, one stretch at a time,
 to confirm each part is either in the snapshot or left out on purpose.
+
+When the person uses the product during the session, that part is a usability test,
+which the `process-usability-testing` skill covers. A session that is only a usability
+test goes to that skill. A session that is an interview and then a test, such as the
+person trying the app while sharing their screen after the questions, gets one snapshot.
+This skill writes the interview part first, and `process-usability-testing` adds the test
+part after it, under a Usability test section, then its Walkthrough and Findings. Insights
+and Opportunities from the test go into this skill's lists. Step 4 of
+`process-usability-testing` shows the layout, and its step 8 replaces this skill's issue
+cards.
 
 ## 1. Get the transcript
 
@@ -44,8 +54,12 @@ mkdir -p /tmp/process-customer-interview/<slug>
 
 Record the source link for the header: the Doc URL with its tab
 (`https://docs.google.com/document/d/<id>/edit?tab=t.xxx`), pointing at the transcript
-tab, or the absolute path of the local file. For a pasted transcript with no link, write
-"Pasted into the chat, not saved" so a reader knows there is nothing to open.
+tab. Never link a local file, since it gets moved or deleted. For a transcript in a
+local file, offer to upload it to Google Drive and link the Drive copy, following
+"Link only what will last" in step 1 of `process-usability-testing`. When the user
+declines, name the file in plain text with no link. For a pasted transcript with no
+link, write "Pasted into the chat, not saved" so a reader knows there is nothing to
+open.
 
 ## 2. Decide where the snapshot goes
 
@@ -140,7 +154,8 @@ quote is one the person didn't say, so cut it or find the words.>
 
 ## <Any other section the interview calls for>
 
-<Such as findings from the person trying the product during the call. Same quote rules.>
+<Same quote rules. Findings from the person trying the product follow
+process-usability-testing.>
 ```
 
 How to fill each part:
@@ -379,13 +394,14 @@ review to finish, so the user can work on both. When a stretch added during the 
 review turns up a new action, add a card for it and publish the view again. Run this step only when `bb impromptu-ui help >/dev/null 2>&1` succeeds.
 Otherwise, list the actions at the end of your chat reply.
 
-Pull the actions the interview suggests from the snapshot: issues to file, ideas or requirements to
-record, research to do, and features to consider. Publish one card per action, following the `bb-global-skills:impromptu-ui` skill and
+Pull the actions the interview suggests from the snapshot: ideas or requirements to
+record, research to do, and features to consider. Problems the person ran into while using
+the product become issue cards under `process-usability-testing`, in the same view. Publish one card per action, following the `bb-global-skills:impromptu-ui` skill and
 `bb impromptu-ui schema`. Write the view to `/tmp/process-customer-interview/<slug>/actions.json`
 and publish it under the key `actions-<slug>`, a different key from the coverage view.
 
-- Sections by kind, in this order, leaving out empty ones: "Issues to file",
-  "Research", "Ideas and requirements", "Features to consider".
+- Sections by kind, in this order, leaving out empty ones: "Issues to file" (from
+  `process-usability-testing`), "Research", "Ideas and requirements", "Features to consider".
 - Each card's `title` is the action itself. The first line of its `summary` says why,
   followed by the supporting quote with speaker and timestamp and a link to the snapshot
   file by absolute path. Set `url` to the transcript source when it is a web link.
@@ -397,54 +413,7 @@ and publish it under the key `actions-<slug>`, a different key from the coverage
   "Draft an issue" for a feature. For research, offer a `thread` button whose prompt
   stands alone and ends with a `Goal:` line and a `Done is:` list. Give every card a
   Revise button with a `note`.
-- Ids are stable: `issue-1`, `research-1`, `idea-1`, `feature-1`.
-
-**Issues to file.** When the person ran into problems with the product during the call,
-such as a bug, a confusing screen, or something that didn't respond, offer one card per
-problem. Look in the target folder's repository for where issues go (its `AGENTS.md`,
-`CLAUDE.md`, or `README.md`). If none says, ask the user which repository before
-publishing these cards.
-
-Before drafting, list the repository's open issues (`gh issue list --repo <repo> --state open
---limit 200`). When a problem is already filed, the card offers a comment on that issue
-instead of a new one, with **Comment on issue** as its primary button. When an open issue
-is related but different, link it in the draft. Merge problems that likely share a cause,
-such as several screens that stop responding, into one card that lists each symptom.
-Merge before the user acts on any card when you can. When merging later, keep the id of
-the card the user acted on, and never reuse a dropped id for a different problem, since a
-card's id is what carries the user's decision. Write
-the issues from what the person saw and did. Don't look up the code for each one: that's
-the work of whoever picks the issue up, and the `draft-issue-description` steps for
-permalinks and callers don't apply here. A problem from a stretch still open in the
-coverage review gets a card anyway; say in its summary which stretch it comes from.
-
-Also list the open milestones (`gh api 'repos/<owner>/<repo>/milestones?state=open'`, reading
-each one's title and description; when a description is empty, judge the milestone by the
-issues already in it) and who can be assigned
-(`gh api repos/<owner>/<repo>/assignees --jq '.[].login'`). Suggest a milestone for each
-issue, the one whose goal the problem blocks or belongs to, and an assignee when the
-repository's instructions or recent issues in that milestone make one clear. Leave either
-out when nothing fits rather than guess.
-
-Each card:
-
-- `title`: the problem, as an issue title.
-- `summary`: what happened on the call and when, with the supporting quote and timestamp,
-  for the user's eyes only.
-- `draft` (`draftFormat: markdown`): the issue body, following the `draft-issue-description`
-  skill and the user's rules for issues. Describe the problem and how to reproduce it, and
-  quote what the person said when it shows the problem, with its timestamp. Follow the
-  repository's instructions if they limit what interview content may go in an issue.
-  Check the draft's quotes with `check_quotes.py --timed-only`, since an issue often
-  quotes the app's own text without a timestamp.
-- `note` with the placeholder "What to change in the issue, milestone, or assignee".
-- Badges with the suggested milestone and assignee, and a line in the `summary` saying
-  why that milestone.
-- Two buttons: **Create issue** (primary), whose text asks you to file `{draft}` with the
-  card's title in the named repository, with the suggested milestone and assignee unless
-  `{note}` changes them, and **Revise** (`repeat: true`), whose text asks you
-  to revise the draft as `{note}` says. After a revision, publish the card again with the
-  new draft. After filing, publish it complete with the issue's link as its `url`.
+- Ids are stable: `research-1`, `idea-1`, `feature-1`.
 
 When a button sends you work, do it, then publish the view again under the same key with
 that card's `status` marked complete. Keep handled cards in the file.

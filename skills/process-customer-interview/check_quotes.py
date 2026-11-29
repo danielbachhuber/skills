@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that every timestamped quote in a snapshot is in the transcript, under that time.
 
-Usage: python3 check_quotes.py [--timed-only] <transcript.md> <snapshot.md>
+Usage: python3 check_quotes.py [--timed-only] [--nearest] <transcript.md> <snapshot.md>
 
 A timestamped quote is double-quoted text followed by a citation in parentheses that ends
 in a timestamp: "the words" (~00:14:10) or "the words" (Dana, ~00:14:10). The memorable
@@ -19,6 +19,10 @@ Prints each problem and exits 1, or prints a count and exits 0. A quote of four 
 words with no timestamp is a problem, outside headings and story titles after "From".
 Shorter ones, usually names of buttons or lists, are listed for a look. --timed-only skips
 untimed quotes entirely, for text such as an issue draft that quotes app UI copy.
+
+--nearest is for transcripts with a marker on every phrase, such as one converted from a
+screencast's transcript.txt. A quote cited at a time with no marker of its own passes when
+it starts under the last marker at or before that time and runs on through the next ones.
 """
 
 import re
@@ -51,10 +55,30 @@ def contains(haystack, quote):
     return True
 
 
+def seconds(stamp):
+    total = 0
+    for part in stamp.split(":"):
+        total = total * 60 + int(part)
+    return total
+
+
+def starts_near(blocks, stamp, quote, ahead=8):
+    """The quote starts in the last block at or before stamp and may run into later ones."""
+    at = seconds(stamp)
+    earlier = [i for i, (m, _) in enumerate(blocks) if m and seconds(m) <= at]
+    if not earlier:
+        return False
+    i = earlier[-1]
+    joined = " ".join(t for _, t in blocks[i : i + ahead] if t)
+    start = joined.find(pieces(quote)[0])
+    return 0 <= start < len(blocks[i][1]) and contains(joined[start:], quote)
+
+
 def main():
     args = sys.argv[1:]
     timed_only = "--timed-only" in args
-    args = [a for a in args if a != "--timed-only"]
+    nearest = "--nearest" in args
+    args = [a for a in args if a not in ("--timed-only", "--nearest")]
     if len(args) != 2:
         print(__doc__.strip().splitlines()[2], file=sys.stderr)
         return 2
@@ -72,7 +96,7 @@ def main():
         else:
             text.append(line)
     blocks.append((marker, words(" ".join(text))))
-    whole = words(" ".join(transcript))
+    whole = " ".join(text for _, text in blocks)
 
     flat = re.sub(r"[ \t]*\n[ \t]*(?!>)", " ", snapshot)
     cited = [(m[1], m[3]) for m in CITED.finditer(flat)]
@@ -87,6 +111,8 @@ def main():
         if not any(b[0] for b in blocks):
             under = blocks
         if any(contains(text, quote) for _, text in under):
+            continue
+        if nearest and starts_near(blocks, stamp, quote):
             continue
         elsewhere = [m or "the start" for m, text in blocks if contains(text, quote)]
         short = quote if len(quote) <= 70 else quote[:67] + "..."
