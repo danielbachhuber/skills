@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 MAX_EDGE = 1568  # Larger images are downscaled by Claude anyway.
@@ -248,6 +249,58 @@ def write_timeline(out_dir, video, meta, frames, segments, source):
     (out_dir / "timeline.md").write_text("\n".join(lines))
 
 
+TIMINGS = Path.home() / ".cache" / "screencast-feedback" / "timings.jsonl"
+# Seconds of work per second of video, used until this machine has its own history.
+DEFAULT_RATIOS = {"screens": (0.05, 0.1), "whisper": (1.0, 1.3)}
+
+
+def ratio_range(kind):
+    """Low and high seconds-per-second for a step, from the last runs on this machine."""
+    try:
+        rows = [json.loads(line) for line in TIMINGS.read_text().splitlines() if line.strip()]
+    except (OSError, ValueError):
+        rows = []
+    seen = sorted(r[kind] for r in rows[-20:] if r.get(kind))
+    if len(seen) < 3:
+        return DEFAULT_RATIOS[kind]
+    return seen[0], seen[-1]
+
+
+def human(seconds):
+    if seconds < 90:
+        return f"{max(round(seconds / 10) * 10, 10):.0f} seconds"
+    return f"{round(seconds / 60):.0f} minutes"
+
+
+def estimate(duration, whisper):
+    lo, hi = ratio_range("screens")
+    if whisper:
+        wlo, whi = ratio_range("whisper")
+        lo, hi = lo + wlo, hi + whi
+    low, high = human(duration * lo), human(duration * hi)
+    if low == high:
+        span = low
+    elif low.split()[1] == high.split()[1]:
+        span = f"{low.split()[0]} to {high}"
+    else:
+        span = f"{low} to {high}"
+    steps = "transcribing with Whisper, then taking screenshots" if whisper else "taking screenshots"
+    print(f"Estimate: about {span} for {human(duration)} of video ({steps}).",
+          file=sys.stderr, flush=True)
+
+
+def record_timing(duration, screens_secs, whisper_secs):
+    row = {"duration": round(duration, 1), "screens": round(screens_secs / duration, 3)}
+    if whisper_secs:
+        row["whisper"] = round(whisper_secs / duration, 3)
+    try:
+        TIMINGS.parent.mkdir(parents=True, exist_ok=True)
+        with TIMINGS.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+    except OSError:
+        pass
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video", type=Path)
@@ -276,20 +329,27 @@ def main():
     meta = probe(video)
     segments = []
     source = None
+    whisper_secs = None
     if not args.no_transcript:
         segments, source = captions(video, meta["subtitles"], args.language)
-        if segments:
-            (out_dir / "transcript.json").write_text(json.dumps({"source": source, "segments": segments}, indent=2))
-            (out_dir / "transcript.txt").write_text("".join(f"[{fmt(s['start'])}] {s['text']}\n" for s in segments))
-        elif meta["has_audio"]:
-            segments = transcribe(video, out_dir, args.model, args.language)
-            source = f"whisper {args.model}" if segments else None
+    use_whisper = not args.no_transcript and not segments and meta["has_audio"]
+    estimate(meta["duration"], use_whisper)
+    if segments:
+        (out_dir / "transcript.json").write_text(json.dumps({"source": source, "segments": segments}, indent=2))
+        (out_dir / "transcript.txt").write_text("".join(f"[{fmt(s['start'])}] {s['text']}\n" for s in segments))
+    elif use_whisper:
+        started = time.monotonic()
+        segments = transcribe(video, out_dir, args.model, args.language)
+        whisper_secs = time.monotonic() - started
+        source = f"whisper {args.model}" if segments else None
+    started = time.monotonic()
     print("Finding screen changes...", file=sys.stderr)
     samples = sample_screen(video, meta["width"], meta["height"])
     settles = settled_changes(samples, args.change)
     picks = candidates(meta["duration"], settles, segments, args.min_gap)
     print(f"Extracting up to {len(picks)} screenshots...", file=sys.stderr)
     frames = extract_frames(video, out_dir / "frames", picks, samples, args.change, args.max_frames)
+    record_timing(meta["duration"], time.monotonic() - started, whisper_secs)
     write_timeline(out_dir, video, meta, frames, segments, source)
     (out_dir / "manifest.json").write_text(json.dumps({
         "video": str(video),

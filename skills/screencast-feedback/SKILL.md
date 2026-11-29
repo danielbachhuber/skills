@@ -24,7 +24,14 @@ python3 ~/.claude/skills/screencast-feedback/extract.py "<video>"
 Run it in the background. It checks for an embedded text subtitle track first and uses
 its timestamps when it can extract text. Otherwise it transcribes audio with the local
 Whisper `turbo` model, which takes about as long as the recording or a little longer.
-Nothing leaves the machine. Pass `--language en` when you know the language, `--out <dir>` to choose where output goes
+Nothing leaves the machine.
+
+Within a few seconds the script prints a line starting `Estimate:`, such as "about 7
+to 10 minutes for 7 minutes of video". Wait for that line, then tell the user in one
+line how long extraction will take, and that reading the screenshots and writing the
+feedback comes after it. The estimate starts from default rates and then uses the
+last 20 runs on this machine, which the script logs to
+`~/.cache/screencast-feedback/timings.jsonl`. Pass `--language en` when you know the language, `--out <dir>` to choose where output goes
 (default `~/projects/drafts/screencast-feedback-<video name>/`), and `--no-transcript` for a silent
 recording.
 
