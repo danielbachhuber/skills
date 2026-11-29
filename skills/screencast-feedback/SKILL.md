@@ -104,8 +104,10 @@ app and of a panel, are two items. For each item:
   button"). For a question the person could not answer, phrase it as the question.
 - **Kind**: bug, usability, visual design, missing feature, or question.
 - **When**: the timestamp or timestamps, as `mm:ss`.
-- **Screenshots**: absolute paths, best first. Add a before and an after when the
-  remark is about what a click did.
+- **Screenshots**: absolute paths, best first. List every screenshot that shows what
+  the remark is about, not only the best one: the same problem on another screen, a
+  before and an after when the remark is about what a click did, and the screen the
+  person was on when they named a fix. Leave out screenshots of unrelated screens.
 - **What happened**: one or two sentences on what was on screen and what the person did.
 - **Code** (only when you are in the product's repository): the files and lines that
   render what the remark is about, as `path:line`.
@@ -154,19 +156,32 @@ skill. Its buttons are:
   text says to file the issue now with `gh issue create`, using the issue body as the
   user left it (`{draft}`) word for word, the title, the repository, and the
   milestone if there is one, and to reply with the issue's link. It does not ask for
-  another draft in `~/projects/drafts/` to confirm. It also says to crop each
-  screenshot first (below) and upload the crops with `--attach`.
+  another draft in `~/projects/drafts/` to confirm. It also says to crop every
+  screenshot the item lists (below) and embed all of the crops with `--attach`, each
+  with a caption saying what it shows, so the issue shows everything the person saw.
 - **Comment on #N**: when an open issue already covers the item, the card's draft is
   a comment for that issue, and this `message` action is the primary button, with
   **Create issue** kept as "Create issue instead". Like Create issue, pressing it is
   the user's confirmation: its text says to post the comment now with
   `gh issue comment`, using `{draft}` word for word, and to reply with the comment's
   link. It does not ask for a draft in `~/projects/drafts/` to confirm. It also says
-  to crop each screenshot first (below) and upload the crops with `--attach`.
+  to crop every screenshot that shows what the comment is about (below) and embed all
+  of the crops with `--attach`, each with a caption, leaving out any about something
+  else.
 - **Fix in a thread**: a `thread` action in the bb project that holds the product's
-  code, on its default branch. Its prompt names the change, quotes the person, and
-  gives the screenshot paths. When you can't tell which project that is, leave the
-  button off and say so in chat.
+  code, on its default branch. Its prompt names the change, quotes the person, gives
+  the screenshot paths, and links the issue when one is filed. It also suggests the
+  before and after pairs for the pull request description, one pair per screenshot
+  that shows the problem:
+  - **Before**: that screenshot, cropped (below).
+  - **After**: the same screen with the change, in the same state, captured from the
+    fix's dev environment at the recording's window width, and at a phone width too
+    when the product has a mobile layout.
+
+  The prompt tells the fix thread to show each pair side by side under a "Before and
+  after" heading, with a caption naming what changed, so the user can share them
+  with the person who recorded the screencast. When you can't tell which project
+  that is, leave the button off and say so in chat.
 - **Revise**: on every card, a `note` field labeled "Revise" (placeholder: "What to
   change: the item, the quote, the screenshots, or why it's wrong") and a `message`
   action labeled "Revise" with `repeat: true`. Its text names the item and carries
@@ -188,10 +203,11 @@ other tabs, and notifications. Keep them in the output folder in `~/projects/dra
 and do not commit or attach them
 anywhere unless the user asks.
 
-## Crop screenshots before they go into an issue
+## Crop screenshots before they go into an issue or pull request
 
-Before an issue draft attaches a screenshot, crop out the browser's tab strip, address
-bar, and bookmarks bar, which show the user's other tabs and bookmarks. Open the
+Before an issue, comment, or pull request attaches a screenshot, crop out the
+browser's tab strip, address bar, and bookmarks bar, which show the user's other tabs
+and bookmarks. Open the
 screenshot, find the first row of the page itself, and crop from there down. Save the
 crop beside the draft, in `~/projects/drafts/<draft-name>-media/`, and leave the
 original in the output folder untouched:
