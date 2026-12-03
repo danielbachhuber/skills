@@ -7,7 +7,7 @@ description: Use when working through review feedback on a pull request — a re
 
 ## Overview
 
-Work a reviewer's comments one at a time. Create a worktree if you need to, so the work isn't done in the main checkout. You might already be on a worktree, though, so creating one might not be necessary. Each comment gets its own diff, the user's approval, and its own commit. Push once at the end, then reply to each addressed comment with the commit SHA and nothing else.
+Work a reviewer's comments one at a time. Create a worktree if you need to, so the work isn't done in the main checkout. You might already be on a worktree, though, so creating one might not be necessary. Each comment gets its own diff, the user's approval, and its own commit. Push once at the end, then reply to each addressed comment with the commit SHA and nothing else. Last, check whether the PR description still matches the branch, and suggest an update if it doesn't.
 
 **The user approves every change before it becomes a commit.** Never batch the walkthrough, and never post to GitHub before the push.
 
@@ -129,6 +129,20 @@ In chat, say how many replies are above the composer and link the draft file. Do
 
 Pressing a button is the user's yes for that reply. When its message arrives, post the reply exactly as it appears in the message, since the user may have edited it, to `/comments/<comment-id>/replies`, remove it from the draft file (delete the file once it is empty), and republish with the same key, keeping the posted item in the view so it shows as done. Post only the reply the message names.
 
+## 7. Check the PR description
+
+Once every comment is handled, check whether the PR description still matches the branch. Review fixes often change what the description claims: a renamed function, a dropped approach, a behavior the reviewer asked to change, a new test, or a screenshot that no longer shows the current UI.
+
+Fetch the current body first, since the user may have edited it since it was written:
+
+```bash
+gh pr view <n> --json body --jq .body
+```
+
+Compare it against the commits this round added (`git log --oneline <first-new-commit>^..HEAD`). If nothing it says is now wrong or missing, say so in one line and stop.
+
+If it needs changes, suggest them rather than making them. Load the `draft-pr-description` skill, write the revised description to `~/projects/drafts/pull-request-<n>-<headRef>.md`, starting from the fetched body and changing only what the review made stale, and show what changed and why. Update the PR with `gh pr edit <n> --body-file <draft>` only after the user confirms, then delete the draft.
+
 ## Order matters
 
 Push before replying, always. A reply posted before the push names a SHA the remote does not have, so the link is dead.
@@ -149,3 +163,5 @@ Push before replying, always. A reply posted before the push names a SHA the rem
 | Commit question asked in chat | Publish it inline above the composer |
 | `git -C` or `cd` in a worktree session | Run git from the worktree root |
 | Fixing an out-of-scope suggestion | Offer to file an issue instead |
+| PR description left describing the pre-review code | Check it after the replies, and suggest an update as a draft |
+| PR description edited without fetching it first | Fetch the current body, so the user's edits survive |
