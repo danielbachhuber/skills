@@ -47,8 +47,10 @@ Name each file `<screen>-before@<width>.png` and `<screen>-after@<width>.png`.
 - Use the project's existing capture path when there is one: a screenshot script, Storybook
   stories with fixtures per state, or a Playwright test. Otherwise script Playwright against
   the dev server with seeded data for each state.
-- Take both sides at the same viewport, the same data, and the same scroll position. The
+- Take every side at the same viewport, the same data, and the same scroll position. The
   default widths are 390, 768, and 1280; use fewer when the user only asked for phone.
+- Capture every variation at every width the before has. Name variations
+  `<screen>-a@<width>.png`, `<screen>-b@<width>.png`, and so on.
 - Look at every image before it goes on the page. A screenshot of a login redirect or an
   error overlay is worse than none.
 
@@ -56,6 +58,20 @@ A screen that is new has no before; one that is removed has no after. Say so in 
 manifest rather than reusing a neighbouring screenshot.
 
 ## 4. Write flow.json and build
+
+The page shows every permutation of a screen at once: one row per device width, and in
+each row the before and every variation side by side. Images display at a capped review
+size for their width (about 280px for a phone, 360 for a tablet, 520 for a desktop), never
+stretched to fill the page. A screenshot taller than about twice its display width scrolls
+inside its frame, and clicking any image opens it full size.
+
+The sticky bar at the top filters the permutations:
+
+- **Width**: All, or one device width.
+- **Size**: S, M, or L, which scales every image from the capped size.
+- **Show**: a checkbox per column label (Before, After A, After B...), when a screen has
+  variations, so the user can compare Before against one option at a time.
+- **Only round N**: the screens that changed in the latest round.
 
 ```json
 {
@@ -75,18 +91,33 @@ manifest rather than reusing a neighbouring screenshot.
           "after": "stores-first-after",
           "round": 1
         },
-        { "id": "setup-ready", "title": "Add to cart setup, ready", "before": null, "after": "setup-ready" },
-        { "id": "header", "title": "Header, out of sync", "before": "header-before", "after": ["header-a", "header-b", "header-c"] }
+        { "id": "setup-ready", "title": "Add to cart setup, ready", "before": null, "after": "setup-ready", "widths": [390] },
+        {
+          "id": "header",
+          "title": "Header, out of sync",
+          "before": "header-before",
+          "after": ["header-a", { "base": "header-b", "label": "After B: icon" }, "header-c"]
+        }
       ]
     }
   ]
 }
 ```
 
-- `before` and `after` are file names without `@<width>.png`. `null` shows "Didn’t exist
+- `before` and `after` are file names without the width suffix. `null` shows "Didn’t exist
   before" or "Removed". `{ "none": "text" }` shows other text; `{ "base": "...", "label": "..." }`
   renames a column.
-- An `after` array shows design options side by side as After A, B, C.
+- **Variations**: an `after` array shows design options side by side, labelled After A, B,
+  C unless you give a `label`. Use a label that names the idea ("After B: icon"), so the
+  Show checkboxes read clearly. Keep the same labels for the same options on every screen,
+  so unchecking one hides it across the whole flow.
+- **Device widths**: `widths` at the top lists the widths captured for every screen. A
+  screen can override it with its own `widths`, such as a sheet that only exists on a
+  phone. A width the manifest names but the folder lacks shows a red "Not captured" box.
+- `pattern` sets the file name, default `"{base}@{w}.png"`. Use `"{base}@{w}x844.png"` when
+  the capture script puts the height in the name.
+- `display` overrides the capped display width per device width, such as
+  `{ "1280": 640 }`, when a desktop layout is too small to read at the default.
 - Captions say what changed in words a user would use, one or two sentences. They take
   `code` and `**bold**`.
 - `round` is the round of feedback in which the screen last changed. Screens from the
@@ -99,9 +130,13 @@ node ~/.claude/skills/flow-before-after/build-page.mjs ~/projects/drafts/<folder
 It writes `index.html` beside the manifest, and lists any screenshot the manifest names
 that is missing, exiting 2. Fix every missing file before showing the page.
 
+Take a screenshot of the page at a laptop size, such as 1440 wide, and look at it before
+linking it: check that before and each variation line up in one row at the phone width,
+and that no image runs off the page unreadably small.
+
 Link the page by its absolute path, such as
 `[index.html](/Users/<you>/projects/drafts/<folder>/index.html)`, and say in one line what is
-on it: how many screens, in which sections, and which widths.
+on it: how many screens, in which sections, which widths, and which variations.
 
 ## 5. Keep it current
 
@@ -140,3 +175,5 @@ answer is a re-shot screen on this page, not a description of the change.
 | Hand-editing `index.html` | Edit `flow.json` and re-run the build |
 | Reusing a neighbouring screen's image for a missing side | `null` or `{ "none": "..." }` |
 | Before and after taken at different widths, data, or scroll | Same viewport, fixtures, and position on both sides |
+| Stretching screenshots to fill the page, or one toggled width at a time | Capped display sizes, with every width shown as its own row |
+| Variations labelled differently from screen to screen | The same label for the same option everywhere, so one checkbox hides it across the flow |
