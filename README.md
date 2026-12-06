@@ -1,0 +1,10 @@
+# skills
+
+Agent skills, one per directory under `skills/`. Each skill is a `SKILL.md` plus any helper files it references.
+
+## References
+
+Other skill collections worth reading when writing or reworking a skill here:
+
+- [ibelick/skills](https://github.com/ibelick/skills/): skills for making things with agents.
+- [cursor/plugins pstack skills](https://github.com/cursor/plugins/tree/main/pstack/skills): poteto's skills for shipping less but higher-quality code with Cursor, including a set of engineering `principle-*` skills.
