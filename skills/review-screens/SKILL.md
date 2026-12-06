@@ -1,9 +1,9 @@
 ---
-name: flow-before-after
+name: review-screens
 description: Use when the user asks for an index.html, a page, or a gallery showing the before and after of every screen or state in a flow, such as "give me an index.html with before and after states", "show me the before and after of the impacted screens", or "put before and after side by side for all of these", and for the rest of that thread, whenever a change re-shoots a screen in the flow.
 ---
 
-# Flow before and after
+# Review screens
 
 One local `index.html` that shows every screen a change touches, before and after, side by
 side, in the order a user meets them. The user opens it once and keeps it open across the
@@ -124,7 +124,7 @@ The sticky bar at the top filters the permutations:
   latest round get a badge, and the page gets an "Only round N" filter.
 
 ```bash
-node ~/.claude/skills/flow-before-after/build-page.mjs ~/projects/drafts/<folder>/flow.json
+node ~/.claude/skills/review-screens/build-page.mjs ~/projects/drafts/<folder>/flow.json
 ```
 
 It writes `index.html` beside the manifest, and lists any screenshot the manifest names
