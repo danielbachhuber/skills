@@ -574,6 +574,12 @@ Each card:
 When a button sends you work, do it, then publish the view again under the same key with
 that card's `status` marked complete. Keep handled cards in the file.
 
+After publishing the cards, track each point's status with the `track-feedback` skill. It
+reuses the thread's feedback document when there is one, such as `screencast-feedback`'s
+`feedback.json`, and otherwise starts a feedback file with one row
+per problem and per action. Pin the document to the thread, and update its row
+each time a card is acted on.
+
 ## 9. Report
 
 After publishing the coverage view, link the snapshot file by its absolute path in chat,
