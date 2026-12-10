@@ -133,6 +133,31 @@ Work out:
 - What they praised or did without trouble.
 - What they said about their own life along the way, such as how they usually plan or
   shop. That goes in Insights, with the rules from `process-customer-interview`.
+- Each stretch where they were off task, with when it started and ended. See below.
+
+### Mark what was off task
+
+A session recorded at home or at work picks up things that have nothing to do with the
+product. Mark each one as off task, so it isn't read as part of how they used the
+product:
+
+- **Screens outside the product**, such as replying in Messages, checking email, or a
+  store's site for something other than the task, such as a holiday gift in the
+  Walmart cart while the task is this week's groceries.
+- **Time away from the screen**, such as helping a child cook or answering the door.
+  The screen sits still or shows the product untouched, and the transcript shows them
+  talking to someone else or nothing at all.
+
+Judge by what they were doing, not which app was open. A store's cart they opened to
+check an order the product sent there is on task. The same cart opened for an
+unrelated purchase is off task. When you can't tell, call it on task and say why in
+the Walkthrough entry.
+
+Note each stretch's start and end time and a few plain words on what it was, such as
+"Replied to a message" or "Away, helping her son cook". Leave out what the screen or
+the conversation showed: who the message was to, what it said, or what was in the
+cart. That is private, and it isn't evidence about the product. The same goes for
+screenshots and quotes: none from an off-task stretch.
 
 The transcript is approximate, more so for Whisper than for Meet. Use the screenshots
 to work out what a misheard word was, but quote the transcript as it is, with a
@@ -171,6 +196,8 @@ outside the product. Leave out a subsection with nothing in it.
 ### Session data
 
 - **Length.** <minutes>, from the recording
+- **Time on task.** <N> of <M> minutes; <N> minutes off task across <N> stretches
+  (<what they were, such as "Messages, another Walmart order, helping her son cook">)
 - **Pageviews.** <N> across <N> screens, from <analytics tool>, <time window>:
   <screen> <count>, <screen> <count>
 - **Key events.** <event> <count>, <event> <count>, from <analytics tool>
@@ -190,6 +217,7 @@ outside the product. Leave out a subsection with nothing in it.
 - **<mm:ss>** <What they did at that moment>
   - "<verbatim quote>" (~<timestamp>)
 - **<mm:ss>** <What they did next>
+- **<mm:ss> to <mm:ss>** Off task: <a few words, such as "away, helping her son cook">
 
 ## Findings
 
@@ -264,12 +292,19 @@ How to fill each part:
     Unless analytics record them, write "Not recorded" for clicks rather than leave a
     reader to guess.
   - A call transcript gives the length only, from its first and last time markers.
+  - **Time on task** adds up the off-task stretches from step 3 and subtracts them
+    from the length. Round to the minute. Leave the line out when nothing was off task.
+    Analytics counts stay as the tool reports them, since the product keeps sending
+    events while the person is away, but a count that comes from the screenshots
+    leaves out off-task screens.
 - **Walkthrough.** What they were doing minute to minute: one entry per action, in
   order, each led by the time it started in bold, then what they did in plain words.
   Put a quote under an entry when they said something that shows it, with its
   timestamp. An entry with no quote is fine here, since the screen shows what they did.
   When an entry is where a problem happened, say so in a few words, rather than
-  repeating the problem.
+  repeating the problem. Each off-task stretch gets one entry with its start and end
+  time, starting "Off task:", in the few words from step 3. When they come back,
+  say where they picked up, such as "Back on the cart".
 - **Problems.** One entry per problem, merged and split the way `screencast-feedback`
   merges and splits its items. Order them by how much each one got in the way:
   1. Anything that stopped them from finishing.
@@ -279,7 +314,10 @@ How to fill each part:
   4. Visual problems.
   5. Questions they couldn't answer.
 
-  Each one carries the quote that shows it. Problems you noticed that the person didn't
+  Each one carries the quote that shows it. Nothing that happened off task is a
+  problem, even a slow store site, since it says nothing about the product. A
+  problem the interruption caused in the product is one, such as losing their place
+  in a list after switching back. Problems you noticed that the person didn't
   mention stay out of Problems. They are in the feedback report's "Also on screen" list.
 - **Issue links.** Put the link after the problem's sentence once an issue is filed
   for it, or the existing issue its comment went on. A problem whose card is still open
@@ -349,6 +387,12 @@ Fill the session spec this way:
   data. Subtract the recording's start time from each event's time, and map each route
   to a lane. Without analytics, use the Walkthrough's times and screens. The trace is
   blue and solid.
+- **Off task.** One muted lane named "Off task" at the bottom, with each off-task
+  stretch as an `extra` path that drops to it and comes back, so the grey dashed line
+  shows when they left and for how long. Add a grey phase box named "Off task" over
+  each stretch. Phases and stats never count off-task time as part of a task, so
+  "Picking 4 meals" that ran 0:20 to 14:00 with 4 minutes away is "10 minutes" in its
+  stat.
 - **Extra.** Screens seen only in the recording, such as another app or a store's own
   site, go in `extra`, which draws grey dashed lines. Mark their lanes `muted`. Say in
   the subtitle where the blue and grey lines come from.
@@ -457,7 +501,8 @@ from that skill, and the key `coverage-<slug>`. Three differences:
   to bold, so don't add them.
 - **Labels.** A stretch is Covered when the snapshot has its problems and its
   Walkthrough entries. Name what it backs: "Problem: The plan's week starts on Sunday",
-  "Walkthrough, 03:12 to 05:40".
+  "Walkthrough, 03:12 to 05:40". A stretch that is all off task is Covered by its
+  Walkthrough entry: "Off task, 12:10 to 15:30".
 
 ## 8. Offer the actions as cards
 
@@ -556,5 +601,8 @@ stretches need a decision. Don't repeat the snapshot or the transcript in chat.
 | Numbering diagram markers in the Problems list's order | Number markers in time order; end each problem's line with "(Diagram: 4, 11)" |
 | Field names or seconds in Session data, such as `duration` 2765.96 | Minutes and a plain source: "46 minutes, from the recording" |
 | Linking the recording, frames, or `report.html` by local path | Link the Drive copy, or name the recording in plain text |
+| An off-task screen, such as Messages or an unrelated order, written up as part of the session | Mark it off task, count its minutes, and leave it out of Problems |
+| Describing what an off-task screen showed, such as a message or a gift in a cart | A few plain words on what it was, with no screenshot or quote |
+| Calling a store's site off task because it isn't the product | Judge by what they did there; checking the order the product sent is on task |
 | Guessing the speaker of a Whisper quote | Name the speaker only when the content makes it clear |
 | Adding a card to another thread's `screencast-feedback` view | Publish the missing card in this thread |
