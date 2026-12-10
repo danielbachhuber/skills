@@ -56,7 +56,7 @@ the PNG), `--pixel-ratio` (default 2), `--padding` (default 32).
 
 ## Size for a blog
 
-danielbachhuber.com's text column is about 680px wide, so the image is shown at
+The user's blog's text column is about 680px wide, so the image is shown at
 roughly that width. Keep the drawing 700 to 1000 units wide and use text size `m` or
 larger; `s` only reads well when the drawing is under 700 wide. The default pixel
 ratio of 2 gives a 1400 to 2000px PNG, sharp on high-density screens. If the drawing

@@ -30,6 +30,29 @@ gh api "repos/<owner>/<repo>/contents/<path>/SKILL.md" --jq .content | base64 -d
 
 Say what you found, and what you took from it, when you present the design.
 
+## Keep everything anonymized
+
+This repo is public. Skills often grow out of real threads, so an example can carry
+details from the session it came from. Before you commit, replace anything that points
+to a real person, organization, or piece of work:
+
+- Names of customers, interviewees, testers, colleagues, and the user. Write "the
+  person", "the tester", or "the user", or use `<Person>` as a placeholder.
+- Employers, clients, and private products, with their team names, internal systems,
+  and sentences quoted from their docs or code.
+- Real repositories, issue and pull request numbers and titles, and links to them. Use
+  `<owner>/<repo>`, `acme/widgets`, and `#123`.
+- Home directory paths, usernames, and email addresses. Write `~` or `/Users/<you>` in
+  docs, and resolve the home directory with `os.homedir()` or `$HOME` in scripts.
+- Dates, durations, and quotes that tie an example to one real session.
+
+When an example comes from real work, keep its shape and change its content: a
+different domain, invented wording, placeholder numbers. Before committing, search the
+diff for the names, products, and repos in the thread that produced it.
+
+Public sources a skill credits, such as an MIT-licensed skill it adapts or an article
+it follows, are attribution, not identifying detail. Keep them.
+
 ## Push after you commit
 
 A commit stays local until it is pushed, so work that looks finished in this

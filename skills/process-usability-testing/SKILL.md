@@ -95,7 +95,7 @@ gws drive files create --json '{"name": "<file name>"}' --upload "<file name>" -
 ```
 
 When the user declines, the **Source** line names the recording in plain text, such
-as "Screen recording, 2026-11-28, 46 minutes, kept by Daniel", with no link.
+as "Screen recording, <date>, <length>, kept by the user", with no link.
 
 ## 2. Decide where the snapshot goes
 

@@ -4,8 +4,9 @@
 // it (top 3000px) at desktop and narrow widths, in light and dark, beside the page, then
 // opens every concern to check every diff renders. Exits 1 on any error.
 // Needs network access for the CDN imports (run with the sandbox disabled).
-import { chromium } from '/Users/danielb/.claude/tools/playwright/node_modules/playwright/index.mjs';
+import os from 'node:os';
 import path from 'node:path';
+const { chromium } = await import(path.join(os.homedir(), '.claude/tools/playwright/node_modules/playwright/index.mjs'));
 
 const file = process.argv[2];
 if (!file) {

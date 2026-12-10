@@ -2,8 +2,10 @@
 // Usage: node render-mermaid.mjs <file.mmd> [more.mmd ...]
 // Writes <file>.png beside each source and prints ok, or the parse error, per file.
 // Needs network access for the Mermaid CDN (run with the sandbox disabled).
-import { chromium } from '/Users/danielb/.claude/tools/playwright/node_modules/playwright/index.mjs';
+import os from 'node:os';
 import fs from 'node:fs';
+import path from 'node:path';
+const { chromium } = await import(path.join(os.homedir(), '.claude/tools/playwright/node_modules/playwright/index.mjs'));
 
 const files = process.argv.slice(2);
 if (!files.length) {

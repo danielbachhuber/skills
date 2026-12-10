@@ -17,9 +17,8 @@ theirs to make. Everything else gets written down and the work goes on.
 ## Repos that work in the main checkout
 
 CLAUDE.md names repos whose threads work in the repo's main checkout on its default
-branch, with no branch, worktree, or PR, such as `danielbachhuber/bb-plugins`,
-`danielbachhuber/skills`, `danielbachhuber/dotfiles`, and
-`danielbachhuber/second-brain`. In those repos, CLAUDE.md's rule wins over this skill
+branch, with no branch, worktree, or PR, such as the user's skills and dotfiles repos.
+In those repos, CLAUDE.md's rule wins over this skill
 unless the user explicitly asks for a worktree:
 
 - Don't create a branch or worktree in step 1, and don't start new threads with
@@ -278,7 +277,7 @@ a draft, or when nobody but the user reviews PRs in the repo.
 
 2. **Match people to the change.** Look at who knows the code this PR touches:
    - `EXPERTS.md` at the repo root, if it exists: match the PR's scope and changed paths
-     to a row. A row may name a team, such as `psi-server-experts`; suggest the team.
+     to a row. A row may name a team, such as `server-experts`; suggest the team.
    - `CODEOWNERS`, if it exists. Owners it names are requested automatically when the PR
      opens, so note them on the card rather than suggesting them again.
    - Recent authors of the changed files, from `git log --format='%an <%ae>' -n 20 -- <paths>`.

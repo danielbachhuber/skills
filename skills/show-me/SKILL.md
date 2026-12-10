@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: Use only when the user asks to be shown a pull request visually, such as "show me #6169", "/show-me <PR>", or a request for a visual version, map, or overview page of a PR's changes, whether the PR changes the UI, the server, or both, including a page of what a PR's tests cover and do not cover. Not for ordinary code reviews or PR descriptions unless the user asks for the page.
+description: Use only when the user asks to be shown a pull request visually, such as "show me #123", "/show-me <PR>", or a request for a visual version, map, or overview page of a PR's changes, whether the PR changes the UI, the server, or both, including a page of what a PR's tests cover and do not cover. Not for ordinary code reviews or PR descriptions unless the user asks for the page.
 argument-hint: <PR number or URL>
 ---
 

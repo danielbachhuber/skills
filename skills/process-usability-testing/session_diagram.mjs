@@ -11,7 +11,7 @@
 //
 // session.json:
 //   {
-//     "title": "Leah plans the week ...: where she went and when",
+//     "title": "<Person> plans the week ...: where they went and when",
 //     "subtitle": "Blue: screens from PostHog $pageview. Grey dashed: seen only in the screencast. ...",
 //     "end": "46:06",                         the recording's length
 //     "lanes": [{"name": "Plan"}, {"name": "Calendar app", "muted": true}],

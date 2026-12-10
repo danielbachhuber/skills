@@ -2,8 +2,9 @@
 // Usage: node shoot-page.mjs <page.html>
 // Saves <page>.desktop.png, <page>.desktop-dark.png, and <page>.narrow.png beside the page
 // (the top 3000px of each). Exits 1 on a script error. Needs no network.
-import { chromium } from '/Users/danielb/.claude/tools/playwright/node_modules/playwright/index.mjs';
+import os from 'node:os';
 import path from 'node:path';
+const { chromium } = await import(path.join(os.homedir(), '.claude/tools/playwright/node_modules/playwright/index.mjs'));
 
 const file = process.argv[2];
 if (!file) {
