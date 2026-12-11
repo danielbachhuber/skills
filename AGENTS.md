@@ -30,6 +30,16 @@ gh api "repos/<owner>/<repo>/contents/<path>/SKILL.md" --jq .content | base64 -d
 
 Say what you found, and what you took from it, when you present the design.
 
+## Adapt a skill from another collection
+
+When you copy a skill from another collection into this repo, make it match the skills already here:
+
+- **Credit it at the top.** Under the skill's heading, add a source block like the one in `audit-soft-rules`: a link to the file at the commit you copied, the repo it came from, the copyright line from its LICENSE, and a link to the license. MIT and similar licenses require keeping the copyright notice. Add the collection to the README's References list too.
+- **Start the description with "Use when".**
+- **Put templates in `templates/`,** with lowercase file names and `<placeholder>` syntax, as `draft-feature-spec` does.
+- **Fix names that differ here.** When the skill loads another skill by a name that is different in this repo, such as `grilling` where the copy here is `grill-me`, change the name. Leave out files meant for other agents, such as `agents/openai.yaml`.
+- **Follow a repo's existing files.** When the skill writes files into a repo, such as ADRs or a glossary, it should match the files that repo already has instead of starting its own.
+
 ## Keep everything anonymized
 
 This repo is public. Skills often grow out of real threads, so an example can carry
