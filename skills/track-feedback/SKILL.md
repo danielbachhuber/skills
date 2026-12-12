@@ -29,8 +29,9 @@ layout. Two documents are kept differently:
 
 - **`screencast-feedback`'s `feedback.md`** is rendered from `feedback.json`, so don't
   edit it. Set each item's `outcome` in `feedback.json`, in the shape `report.py`'s
-  docstring gives, and run `report.py` again. Put what the outcome statuses can't say,
-  such as the pull request that fixed it, in the outcome's note.
+  docstring gives, and run `report.py` and `screens.py` again, so `annotated-screenshots.html`'s pins
+  change color too. A fixed item's pull request goes in the outcome's `links`. Put what
+  the outcome statuses can't say in its note.
 - **A snapshot from `process-customer-interview` or `process-usability-testing`** is a
   write-up kept with the interviews, not a feedback document. Don't add status to it.
   Start a feedback file beside the thread's other drafts, as below.
@@ -153,5 +154,5 @@ are still open.
 | Marking an issue Fixed because it closed | Check it closed with a merged pull request |
 | Repeating the file's table in chat | Link the file and say what changed |
 | A second file when the thread already has a feedback document | Track status in the existing document |
-| Editing `screencast-feedback`'s `feedback.md` by hand | Set the item's `outcome` in `feedback.json` and rerun `report.py` |
+| Editing `screencast-feedback`'s `feedback.md` by hand | Set the item's `outcome` in `feedback.json` and rerun `report.py` and `screens.py` |
 | Adding status columns to an interview or usability test snapshot | Keep status in a separate feedback file |

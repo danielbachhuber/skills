@@ -24,15 +24,21 @@ feedback.json:
         "suggested_change": "...",
         "check": "...",                                optional
         "outcome": {                                   optional, set once the user acts
-          "status": "filed",             filed | commented | dropped | merged
+          "status": "filed",             filed | commented | fixed | undecided | dropped | merged
           "url": "https://github.com/o/r/issues/12",   the issue or comment, when there is one
-          "note": "..."                  optional: why it was dropped, or which item it merged into
-        }
+          "links": ["https://github.com/o/r/pull/15"], optional: more, such as the fixing PR
+          "note": "..."                  optional: why it was dropped, which item it merged
+        },                               into, or what is still to decide
+        "pins": [{"screen": "...", "screenshot": "...", "x": 40, "y": 13}]   for screens.py
       }],
-      "keep": [{"text": "...", "when": ["00:40"], "screenshots": []}],
+      "keep": [{"text": "...", "when": ["00:40"], "screenshots": [], "pins": []}],
       "unclear": [...],                                same shape as keep
       "also_on_screen": [...]                          same shape as keep
     }
+
+An item with no outcome is open. The page area crop, the recordings of a session made
+of several, and each pin's fields are documented in screens.py, which renders the same
+file as annotated-screenshots.html, the commentary by screen.
 
 Python is stdlib only.
 """
@@ -150,8 +156,9 @@ def outcome_text(it):
     if not o.get("status"):
         return ""
     text = o["status"].capitalize()
-    if o.get("url"):
-        text += f": {o['url']}"
+    urls = [u for u in [o.get("url")] + as_list(o.get("links")) if u]
+    if urls:
+        text += ": " + ", ".join(urls)
     if o.get("note"):
         text += f". {o['note']}"
     return text
@@ -181,7 +188,8 @@ def render_html(data, media):
         out.append("<dl>")
         if outcome_text(it):
             o = it["outcome"]
-            link = f' <a href="{esc(o["url"])}">{esc(o["url"])}</a>' if o.get("url") else ""
+            urls = [u for u in [o.get("url")] + as_list(o.get("links")) if u]
+            link = "".join(f' <a href="{esc(u)}">{esc(u)}</a>' for u in urls)
             note = f". {esc(o['note'])}" if o.get("note") else ""
             out.append(f"<dt>Outcome</dt><dd>{esc(o['status'].capitalize())}{link}{note}</dd>")
         for key, label in [("what_happened", "What happened"),

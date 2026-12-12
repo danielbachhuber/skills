@@ -92,8 +92,8 @@ python3 ~/.claude/skills/screencast-feedback/report.py <out>/feedback.json
 
 It writes `feedback.md` and `report.html` beside the JSON, so the frames, transcript,
 and report all live in one folder. When the user names another place for the report,
-pass it as `--html-dir`, and the screenshots it shows are copied there into
-`report-media/`. The report documents every
+pass it as `--html-dir`, to `screens.py` in step 4 too, and the screenshots it shows
+are copied there into `report-media/`. The report documents every
 item with its screenshots, and the Keep, Unclear, and Also on screen lists. Make it
 every time, whatever else the user asked for: issues, a to-do list, or a fix. Edit
 `feedback.json` and run the script again rather than editing either output by hand.
@@ -141,10 +141,80 @@ anything that stops them from finishing what they came to do, then anything that
 confuses them, then visual polish, then open questions. Do not turn your own
 observations into items.
 
-## 4. Present
+## 4. Pin the feedback to its screens
 
-Link `report.html` first, as a Markdown link whose target is its absolute path, such
-as `[report.html](/Users/<you>/projects/drafts/screencast-feedback-<video name>/report.html)`.
+`report.html` is a list, and a list makes it hard to find the remarks about the screen
+you are about to change. `annotated-screenshots.html` shows the same items by screen instead: one
+section per screen the person used, such as "Search results" or "Checkout: Payment", with
+the screenshot from the moment they spoke, a numbered pin on the spot each item is
+about, and the item's note beside it. Make it every time, after `report.html`:
+
+1. **Set the crop.** Measure the page area once, as in "Crop screenshots" below, and
+   put it in `feedback.json` as `"crop"`. For a session made of several recordings,
+   see "Several recordings" below.
+2. **Name the screens.** Group the items, and the Keep items, by the screen they are
+   about. Name each screen as the product does, with the step or tab after a colon
+   ("Checkout: Payment"). A remark about a screen's whole flow goes on the
+   screen where the person said it.
+3. **Pick a screenshot for each screen.** Use the one beside the remark. Prefer one
+   screenshot that holds several items' pins over one screenshot per item, and add a
+   second screenshot only when an item's spot isn't visible on the first.
+4. **Place the pins.** Make gridded contact sheets of those screenshots, cropped the way
+   the page will crop them, with a line every 10%:
+
+   ```bash
+   python3 ~/.claude/skills/screencast-feedback/screens.py grid <out>/feedback.json <frame>...
+   ```
+
+   Open each sheet and read off the x and y percentages of the element each item is
+   about: the button, label, or row, not the middle of the screen. Add a `pins` entry
+   to the item, in the shape `screens.py`'s docstring gives: the screen's name, the
+   screenshot, and x and y. When one remark covers two spots, give it two pins.
+5. **Render and check.**
+
+   ```bash
+   python3 ~/.claude/skills/screencast-feedback/screens.py <out>/feedback.json
+   ```
+
+   It writes `annotated-screenshots.html` and its crops in `screens-media/` beside `report.html`, and
+   names on stderr any item with no pin. Pin every item that has a screen. Screenshot
+   the page and look at it, to check each pin sits on the element its item is about
+   and that no two pins cover each other:
+
+   ```bash
+   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+     --window-size=1400,3000 --screenshot=/tmp/screens.png "file://<out>/annotated-screenshots.html"
+   ```
+
+   Move any pin that is off, and render again.
+
+An item's `outcome` sets its pin's color: open, filed or commented, fixed, or not
+decided. Keep items are gray check marks. Dropped and merged items get no pin. Run
+`screens.py` again each time you run `report.py`, so the page's colors follow the
+outcomes.
+
+**A store's or another company's site.** When the person leaves the product for a
+site that shows their account, such as a store's cart, crop that screenshot to the
+part they talked about, such as the cart's item panel, and leave out the site's header
+with their name, points, and pickup store. Give that pin its own `crop`, and pass the
+same crop to `grid` with `--crop` when you place its pins.
+
+**Several recordings.** When one session is split across recordings, run step 1 on
+each, then write one `feedback.json` for the session in its own folder, such as
+`~/projects/drafts/screencast-feedback-<person>-<date>/`. List each recording's
+`frames` folder and the time it starts on the combined timeline in `recordings`, and
+write every `when` on that timeline: a remark 4:01 into a second recording that starts
+at 52:10 is at 56:11. `screens.py` adds the offset to each screenshot's time, and the
+page says where each recording starts. Say in the title that times run from the start
+of the first recording.
+
+## 5. Present
+
+Link `report.html` and `annotated-screenshots.html` first, as Markdown links whose targets are their
+absolute paths, such as
+`[report.html](/Users/<you>/projects/drafts/screencast-feedback-<video name>/report.html)`
+and `[annotated-screenshots.html](/Users/<you>/projects/drafts/screencast-feedback-<video name>/annotated-screenshots.html)`,
+and say in one line that `annotated-screenshots.html` shows the feedback pinned to each screen.
 
 When `bb impromptu-ui help` succeeds, load the `impromptu-ui` skill and publish one
 card per item under the key `screencast-feedback`. Use ordinary cards, not visual
@@ -195,17 +265,19 @@ When the user presses **Revise**, change the item in `feedback.json` to match th
 note, going back to the timeline and screenshots when the note questions what was
 said or shown. Keep the user's edits to the issue body unless the note asks otherwise.
 If the note shows the item is wrong, move it to **Unclear** with the reason. Run
-`report.py` again so `feedback.md` and the report match, republish the cards under the
+`report.py` and `screens.py` again so `feedback.md` and both pages match, republish the cards under the
 same key, and reply in one line saying what changed.
 
 Record what happened to each item in `feedback.json`, so a later thread can read it
 without this thread's view, which only this thread can open. After filing an issue,
 posting a comment, or dropping or merging an item, set the item's `outcome` (its shape
 is in `report.py`'s docstring) with the issue or comment URL, or the reason it was
-dropped or which item it merged into. Then run `report.py` again and republish the
+dropped or which item it merged into. When a fix lands, set it to `fixed`, with the
+pull request in `links`. Then run `report.py` and `screens.py` again and republish the
 cards.
 
-In chat, say how many items there are and where `feedback.md` and `report.html` are.
+In chat, say how many items there are and where `feedback.md`, `report.html`, and
+`annotated-screenshots.html` are.
 
 Without Impromptu UI, print the items in chat with their screenshot links.
 
@@ -223,7 +295,9 @@ around the window, such as the macOS menu bar, the Dock, and other windows.
 
 Measure the crop once per recording, on one screenshot: open it and find the page's
 left, top, right, and bottom edges, in pixels. Screenshots from the same recording
-share the crop. Save each crop beside the draft, in
+share the crop, which `feedback.json` keeps as `crop` for `annotated-screenshots.html`. A screenshot of
+a site that shows the person's account, such as a store's cart, gets a tighter crop
+that leaves out the account header, as step 4 says. Save each crop beside the draft, in
 `~/projects/drafts/<draft-name>-media/`, and leave the original in the output folder
 untouched:
 

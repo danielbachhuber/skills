@@ -32,8 +32,17 @@ and this skill writes the part where they used the product, in the same file.
 run first: a `~/projects/drafts/screencast-feedback-<video name>/` folder with a
 `feedback.json`. If there is none, run the `screencast-feedback` skill in full before
 you write anything here. It extracts the transcript and screenshots, writes the
-feedback report, and publishes one card per problem for filing issues. Don't extract
-frames or transcribe audio here.
+feedback report, pins each item to its screen in `annotated-screenshots.html`, and publishes one card
+per problem for filing issues. Don't extract frames or transcribe audio here. If its
+folder has `report.html` but no `annotated-screenshots.html`, from a run before the page existed, run
+that skill's step 4 on its `feedback.json` now, so the session gets the page too.
+
+**A session made of several recordings**, such as one stopped and restarted partway,
+gets one `feedback.json` and one `annotated-screenshots.html`, not one per recording. Follow "Several
+recordings" in `screencast-feedback`'s step 4: extract each recording, then write one
+`feedback.json` for the session in its own folder, with each recording's frames folder
+and start time in `recordings`, and every time on the combined timeline. Use the same
+combined times in the snapshot and its transcript, as below.
 
 Then convert its transcript into one with a bare `mm:ss` line before every phrase,
 which the quote and coverage checks both read as time markers:
@@ -43,6 +52,16 @@ mkdir -p /tmp/process-usability-testing/<slug>
 sed -E 's/^\[([0-9]+:[0-9]{2})\.[0-9]\] /\1\n/' \
   ~/projects/drafts/screencast-feedback-<video name>/transcript.txt \
   > /tmp/process-usability-testing/<slug>/transcript.md
+```
+
+For a session of several recordings, convert each transcript the same way, then shift
+each later one's markers by its start time in seconds (52:10 is 3130) and append it:
+
+```bash
+awk -v off=3130 '/^[0-9]+:[0-9]{2}$/ { split($0, a, ":"); t = a[1] * 60 + a[2] + off;
+  printf "%02d:%02d\n", int(t / 60), t % 60; next } { print }' \
+  /tmp/process-usability-testing/<slug>/transcript-2.md \
+  >> /tmp/process-usability-testing/<slug>/transcript.md
 ```
 
 Read `timeline.md`, `feedback.json`, and the screenshots. The feedback items are the
@@ -65,7 +84,7 @@ session, and write each problem from what the person described.
 
 **Link only what will last.** The snapshot never links a local file: not the
 recording on the Desktop, the `~/projects/drafts/` output folder, its frames,
-`transcript.txt`, or `report.html`. Those get moved or deleted. A call transcript in a
+`transcript.txt`, `report.html`, or `annotated-screenshots.html`. Those get moved or deleted. A call transcript in a
 Google Doc already lasts, so link it as in `process-customer-interview`. For a
 recording, first check whether it is already in Google Drive, using the `gws-cli`
 skill:
@@ -583,7 +602,8 @@ each time a card is acted on.
 ## 9. Report
 
 After publishing the coverage view, link the snapshot file by its absolute path in chat,
-name the person and date in one line, and say how many problems there are and how many
+and link `screencast-feedback`'s `annotated-screenshots.html` beside it, the feedback pinned to each
+screen, when the session had a recording. Name the person and date in one line, and say how many problems there are and how many
 stretches need a decision. Don't repeat the snapshot or the transcript in chat.
 
 ## Common mistakes
@@ -606,7 +626,7 @@ stretches need a decision. Don't repeat the snapshot or the transcript in chat.
 | Counting screens from screenshots when the product sends analytics | Use the analytics; the screenshot count is the fallback |
 | Numbering diagram markers in the Problems list's order | Number markers in time order; end each problem's line with "(Diagram: 4, 11)" |
 | Field names or seconds in Session data, such as `duration` 2765.96 | Minutes and a plain source: "46 minutes, from the recording" |
-| Linking the recording, frames, or `report.html` by local path | Link the Drive copy, or name the recording in plain text |
+| Linking the recording, frames, `report.html`, or `annotated-screenshots.html` by local path | Link the Drive copy, or name the recording in plain text |
 | An off-task screen, such as Messages or an unrelated order, written up as part of the session | Mark it off task, count its minutes, and leave it out of Problems |
 | Describing what an off-task screen showed, such as a message or a gift in a cart | A few plain words on what it was, with no screenshot or quote |
 | Calling a store's site off task because it isn't the product | Judge by what they did there; checking the order the product sent is on task |
