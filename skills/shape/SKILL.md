@@ -34,15 +34,30 @@ isn't free."
 ## Where the work lives
 
 Each shaping session gets a folder in `~/projects/drafts/`, named `shape-<slug>/` after
-the problem, such as `~/projects/drafts/shape-archive-warning/`. The shaping document is
-`shape.md` in that folder, and everything it refers to goes there too: breadboard drawings,
-screenshots of CURRENT, spike notes, and prototypes. Link files from `shape.md` by relative
-path, and link the folder and document in chat by absolute path so they open in bb.
+the problem, such as `~/projects/drafts/shape-archive-warning/`. Link the folder and its
+files in chat by absolute path so they open in bb. The folder holds:
 
-Keep `shape.md` current as you go. Post each section in chat when you reach a checkpoint,
-but the file is the version of record: later steps read from it, and revisions edit it rather than reposting from
-memory. When you revise a table, post the whole table again and mark the rows that
-changed with 🟡.
+- **`shape.md`,** the shaping document, written from [templates/shape.md](templates/shape.md).
+  It has an appetite line and five sections, and nothing else:
+  1. **Problem:** three to five paragraphs at most, ending with the outcome.
+  2. **Solution:** three to five paragraphs at most, describing the chosen shape.
+  3. **Rabbit holes:** one bullet each, with how it was resolved.
+  4. **No-gos:** one bullet each.
+  5. **Open questions:** decisions still waiting on the user, or "None".
+- **`spec.md`,** the behavior table from step 7.
+- **Working material:** breadboards, screenshots of CURRENT, spike notes, and prototypes.
+  Link them from `shape.md` by relative path rather than copying them in.
+
+The requirements, the shapes you compared, and the fit check are how you reach the
+solution, not part of the document. Post them in chat at each checkpoint, and keep them
+in `notes.md` in the folder if later steps need them. When you revise a table in chat,
+post the whole table again and mark the rows that changed with 🟡.
+
+`shape.md` describes the shape as it stands now. When a revision changes it, rewrite the
+paragraph or bullet in place. Don't add 🟡 markers, dated notes, struck-through sections,
+or a history of earlier rounds to the file. If a section won't fit its limit, the shape is
+too big for the appetite or the paragraphs are carrying detail that belongs in the build:
+cut, don't grow the section.
 
 The document becomes the thread goal (`bb tokenomics goal`):
 
@@ -110,7 +125,8 @@ head the wrong way.
 
 ### Checkpoint: is it worth it?
 
-Post the problem, outcome, appetite, and "not now" list, and ask above the composer with an
+Write the appetite line and the Problem section of `shape.md`, post them with the "not now"
+list in chat, and ask above the composer with an
 Impromptu UI inline question: shape it, change the appetite, narrow further, or drop it.
 "Not worth it now" is a good outcome, not a failure: close the goal with
 `bb tokenomics goal close not --note "<why>"` and stop.
@@ -183,8 +199,9 @@ less.
 
 **When the fit check teaches you something about the problem,** go back. A shape that
 passes every row but still feels wrong means a requirement is missing. A requirement no
-shape can meet within the appetite may mean the problem is stated too broadly. Edit the
-problem or requirements in `shape.md`, mark what changed, and run the fit check again.
+shape can meet within the appetite may mean the problem is stated too broadly. Rewrite the
+Problem in `shape.md`, post the changed requirements in chat with 🟡 on the rows that
+changed, and run the fit check again.
 
 ## 6. Deal with rabbit holes, then set no-gos and scope
 
@@ -213,7 +230,7 @@ The spec says what the built work must do and how each behavior will be checked.
 only plan the build gets: no task lists, no code, no step-by-step instructions. How to
 build it is left to the build.
 
-Write it as one table in `shape.md`:
+Write it as one table in `spec.md`:
 
 | # | Behavior | Req | Check |
 |---|----------|-----|-------|
@@ -240,31 +257,13 @@ behavior the spec missed, add a row and its test; don't quietly drop a row.
 
 ## 8. Present the package and hand off
 
-Post the package in chat, from `shape.md`:
+Finish `shape.md` from the template. Turn the chosen shape's parts table into the Solution
+paragraphs: say what each main piece does and how they connect, and leave the part
+numbers, flags, and fit check behind. Each rabbit hole becomes one bullet with its
+resolution. Anything you couldn't settle without the user goes under Open questions.
 
-```markdown
-## Shaped: <name>
-
-**Problem:** <one or two lines>
-**Appetite:** <small or big batch, turns, tokens, minutes>
-
-**Solution: <shape letter and title>**
-<parts table, and the breadboard>
-
-**Fit check:** <the table, chosen shape and the runners-up>
-
-**Rabbit holes**
-- <unknown> → <spiked: what we found | decided: answer | cut>
-
-**No-gos**
-- <out of scope>
-
-**Scope**
-1. <piece> 2. <piece> 3. ~<nice-to-have>
-
-**Spec**
-<the behavior table>
-```
+Link `shape.md` and `spec.md` in chat by absolute path, with the scope as a short
+numbered list (`~` on nice-to-haves). Don't repost the document.
 
 Ask for approval above the composer with an Impromptu UI inline question: build it, pick a
 different shape, change what's cut, or rethink the problem.
@@ -287,7 +286,7 @@ Then:
 
 - If the work is tied to a GitHub issue, offer to add the problem and package to it with
   the `draft-issue-description` skill.
-- Build with `work-on`, passing it the path to `shape.md`. Use `iterate-design` first if a piece needs a
+- Build with `work-on`, passing it the paths to `shape.md` and `spec.md`. Use `iterate-design` first if a piece needs a
   visual direction.
 
 ## During the build: the circuit breaker
