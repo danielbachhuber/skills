@@ -38,7 +38,7 @@ problem, such as `~/projects/drafts/shape-archive-warning.md`. Write it from
 [templates/shape.md](templates/shape.md) and link it in chat by absolute path so it opens in
 bb. The format follows this
 [project plan template](https://danielbachhuber.com/second-brain/project-plan-template/). It
-has an appetite line and five sections, and nothing else:
+has five sections and nothing else. The appetite goes in the thread goal, not here:
 
 1. **Problem:** three to five paragraphs at most. What the problem is, who runs into it and
    how often, what they do about it today, and why it matters now. End with the outcome.
@@ -68,9 +68,9 @@ a history of earlier rounds. If a section won't fit its limit, the shape is too 
 appetite or the paragraphs are carrying detail that belongs in the build: cut, don't grow
 the section.
 
-The document becomes the thread goal (`bb tokenomics goal`):
+Shaping sets the thread goal (`bb tokenomics goal`):
 
-| Shaping document | Thread goal |
+| From shaping | Thread goal |
 |------------------|-------------|
 | Outcome | The goal text, in one sentence |
 | Appetite | The estimate: `--turns`, `--tokens`, `--minutes` |
@@ -134,8 +134,8 @@ head the wrong way.
 
 ### Checkpoint: is it worth it?
 
-Write the appetite line and the Problem section of the document, post them with the "not now"
-list in chat, and ask above the composer with an
+Write the Problem section of the document, post it in chat with the appetite and the
+"not now" list, and ask above the composer with an
 Impromptu UI inline question: shape it, change the appetite, narrow further, or drop it.
 "Not worth it now" is a good outcome, not a failure: close the goal with
 `bb tokenomics goal close not --note "<why>"` and stop.

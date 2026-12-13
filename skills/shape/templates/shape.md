@@ -1,7 +1,5 @@
 # <Name of the shaped work>
 
-**Appetite:** <small or big batch>, <turns>, <tokens>, <minutes>
-
 ## Problem
 
 <Three to five paragraphs at most. What the problem is, who runs into it and how
