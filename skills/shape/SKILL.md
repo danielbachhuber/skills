@@ -10,8 +10,8 @@ Shaping takes a request from "someone asked for something" to work that is ready
 It starts with the problem: what is really going wrong, whether solving it is worth the
 time, and how much time it is worth. Then it works out a solution concrete enough that
 building it holds no big surprises, and rough enough that the details are left to the
-build. It ends with a spec: the behaviors the work must have, and how each one will be
-checked.
+build. It ends with a short document: the problem, the solution, its rabbit holes and
+no-gos, and the questions still open.
 
 The problem statement drives everything after it. Every requirement traces to it, every
 shape is judged against it, and when a shape shows the problem was stated wrong, you go
@@ -31,33 +31,42 @@ past its estimate. As Singer puts it in
 [The cost of not shaping](https://www.ryansinger.co/the-cost-of-not-shaping/), "that time
 isn't free."
 
-## Where the work lives
+## The shaping document
 
-Each shaping session gets a folder in `~/projects/drafts/`, named `shape-<slug>/` after
-the problem, such as `~/projects/drafts/shape-archive-warning/`. Link the folder and its
-files in chat by absolute path so they open in bb. The folder holds:
+Each shaping session writes one file, `~/projects/drafts/shape-<slug>.md`, named after the
+problem, such as `~/projects/drafts/shape-archive-warning.md`. Write it from
+[templates/shape.md](templates/shape.md) and link it in chat by absolute path so it opens in
+bb. The format follows this
+[project plan template](https://danielbachhuber.com/second-brain/project-plan-template/). It
+has an appetite line and five sections, and nothing else:
 
-- **`shape.md`,** the shaping document, written from [templates/shape.md](templates/shape.md).
-  It has an appetite line and five sections, and nothing else:
-  1. **Problem:** three to five paragraphs at most, ending with the outcome.
-  2. **Solution:** three to five paragraphs at most, describing the chosen shape.
-  3. **Rabbit holes:** one bullet each, with how it was resolved.
-  4. **No-gos:** one bullet each.
-  5. **Open questions:** decisions still waiting on the user, or "None".
-- **`spec.md`,** the behavior table from step 7.
-- **Working material:** breadboards, screenshots of CURRENT, spike notes, and prototypes.
-  Link them from `shape.md` by relative path rather than copying them in.
+1. **Problem:** three to five paragraphs at most. What the problem is, who runs into it and
+   how often, what they do about it today, and why it matters now. End with the outcome.
+2. **Solution:** three to five paragraphs at most. A high-level description of the chosen
+   shape, "rough, bounded, and solved": rough enough to leave details to the build, bounded
+   by the no-gos, and solved enough that the main pieces are known to work.
+3. **Rabbit holes:** one bullet each, with how it was settled.
+4. **No-gos:** one bullet each.
+5. **Open questions:** decisions still waiting on the user, or "None".
 
-The requirements, the shapes you compared, and the fit check are how you reach the
-solution, not part of the document. Post them in chat at each checkpoint, and keep them
-in `notes.md` in the folder if later steps need them. When you revise a table in chat,
-post the whole table again and mark the rows that changed with 🟡.
+This file is the only thing shaping keeps. Everything else you make along the way, such as
+the requirements list, the shapes you compared, the fit check, breadboards, screenshots of
+CURRENT, and spike experiments, exists to reach the solution and is thrown away once it has:
 
-`shape.md` describes the shape as it stands now. When a revision changes it, rewrite the
-paragraph or bullet in place. Don't add 🟡 markers, dated notes, struck-through sections,
-or a history of earlier rounds to the file. If a section won't fit its limit, the shape is
-too big for the appetite or the paragraphs are carrying detail that belongs in the build:
-cut, don't grow the section.
+- Post requirements, shapes, and fit checks in chat at each checkpoint. Don't save them to
+  files.
+- Put screenshots, experiments, and throwaway prototypes in `/tmp`. When a spike settles a
+  question, its finding becomes one rabbit-hole bullet, and the spike is done.
+- Once the document has a section, later steps read that section, not the chat tables that
+  led to it. Earlier rounds are superseded, not reference material.
+- Hand the build the document alone. A builder that reads old shapes or spike notes picks
+  up options that were rejected and facts that have since changed.
+
+The document describes the shape as it stands now. When a revision changes it, rewrite the
+paragraph or bullet in place. Don't add 🟡 markers, dated notes, struck-through sections, or
+a history of earlier rounds. If a section won't fit its limit, the shape is too big for the
+appetite or the paragraphs are carrying detail that belongs in the build: cut, don't grow
+the section.
 
 The document becomes the thread goal (`bb tokenomics goal`):
 
@@ -125,7 +134,7 @@ head the wrong way.
 
 ### Checkpoint: is it worth it?
 
-Write the appetite line and the Problem section of `shape.md`, post them with the "not now"
+Write the appetite line and the Problem section of the document, post them with the "not now"
 list in chat, and ask above the composer with an
 Impromptu UI inline question: shape it, change the appetite, narrow further, or drop it.
 "Not worth it now" is a good outcome, not a failure: close the goal with
@@ -143,11 +152,11 @@ bb tokenomics goal refine "<outcome in one sentence>" \
 ```
 
 Use `goal set ... --by agent` instead when the thread has no goal yet. The middle entries
-are placeholders that step 8 replaces. When the user will review what gets made, the last
+are placeholders that step 7 replaces. When the user will review what gets made, the last
 entry is their acceptance, such as "Refined on your feedback."
 
 **Small batch with an obvious fix:** write the real end states now, leave out "Shaped",
-write the spec in step 7 as a few lines, and go to `work-on`. Steps 4 to 6 can be a
+write the document with a paragraph or two in Problem and Solution, and go to `work-on`. Steps 4 to 6 can be a
 sentence each.
 
 ## 4. List requirements and read the current system
@@ -200,7 +209,7 @@ less.
 **When the fit check teaches you something about the problem,** go back. A shape that
 passes every row but still feels wrong means a requirement is missing. A requirement no
 shape can meet within the appetite may mean the problem is stated too broadly. Rewrite the
-Problem in `shape.md`, post the changed requirements in chat with 🟡 on the rows that
+Problem in the document, post the changed requirements in chat with 🟡 on the rows that
 changed, and run the fit check again.
 
 ## 6. Deal with rabbit holes, then set no-gos and scope
@@ -224,46 +233,15 @@ The chosen shape should have no ⚠️ flags left.
   end state someone could check, such as "Archive warns when members are active", and
   keep to five or fewer. More than that means the shape is too big for the appetite.
 
-## 7. Write the spec
+## 7. Write the document and hand off
 
-The spec says what the built work must do and how each behavior will be checked. It is the
-only plan the build gets: no task lists, no code, no step-by-step instructions. How to
-build it is left to the build.
-
-Write it as one table in `spec.md`:
-
-| # | Behavior | Req | Check |
-|---|----------|-----|-------|
-| 1 | Archiving a project with active members shows "3 members are still active" and a Cancel button | R0 | `archive.test.ts` › "warns when members are active" |
-| 2 | Archiving a project with no active members archives it with no dialog | R0 | `archive.test.ts` › "archives silently when empty" |
-| 3 | The dialog matches the shaped breadboard | R1 | Screenshot of the dialog in the PR |
-
-- **Exact values.** "Returns 404 with `{error: "not_found"}`", not "handles errors". A
-  behavior a reviewer can't check is a wish.
-- **One check per behavior,** naming the single test (file and test name) or the screenshot
-  that proves it. A whole suite passing doesn't settle any one behavior. Use test commands
-  the repo already has; don't invent them.
-- **What must not change.** Add rows for existing behavior the change could break.
-- **Gaps.** Look for the few failure cases the shape implies but no row covers (an empty
-  list, a second click, a missing permission), and add a row for the ones a user is most
-  likely to hit.
-
-Keep the spec to one screen. If it won't fit, the shape is too big for the appetite: cut
-scope rather than growing the spec.
-
-During the build, the checks become tests, and the table becomes the verification section
-of the PR description, with each row's result and evidence. When the build finds a
-behavior the spec missed, add a row and its test; don't quietly drop a row.
-
-## 8. Present the package and hand off
-
-Finish `shape.md` from the template. Turn the chosen shape's parts table into the Solution
+Finish the document from the template. Turn the chosen shape's parts table into the Solution
 paragraphs: say what each main piece does and how they connect, and leave the part
 numbers, flags, and fit check behind. Each rabbit hole becomes one bullet with its
 resolution. Anything you couldn't settle without the user goes under Open questions.
 
-Link `shape.md` and `spec.md` in chat by absolute path, with the scope as a short
-numbered list (`~` on nice-to-haves). Don't repost the document.
+Link the document in chat by absolute path, with the scope as a short numbered list (`~`
+on nice-to-haves). Don't repost the document.
 
 Ask for approval above the composer with an Impromptu UI inline question: build it, pick a
 different shape, change what's cut, or rethink the problem.
@@ -286,8 +264,8 @@ Then:
 
 - If the work is tied to a GitHub issue, offer to add the problem and package to it with
   the `draft-issue-description` skill.
-- Build with `work-on`, passing it the paths to `shape.md` and `spec.md`. Use `iterate-design` first if a piece needs a
-  visual direction.
+- Build with `work-on`, passing it the document's path and nothing else from shaping. Use
+  `iterate-design` first if a piece needs a visual direction.
 
 ## During the build: the circuit breaker
 
