@@ -14,6 +14,8 @@ This skill only reads. It doesn't change a manifest or lockfile, and it doesn't 
 
 ## 1. Find the project's package managers
 
+When running in bb (`$BB_THREAD_ID` is set), name the thread after the repo and today's date, so each run can be told apart in the sidebar from earlier ones: `bb thread update --self --title "Deps: <repo>, <YYYY-MM-DD>"`.
+
 Work in the project the user named, or the current checkout. Fetch first so the comparison is against the default branch on the remote, not a stale local branch:
 
 ```bash
