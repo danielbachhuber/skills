@@ -76,9 +76,9 @@ cargo audit --json                # if installed
 
 If a listing command isn't installed, say so in the summary and move on. Don't install global tools without asking.
 
-## 3. Drop updates already in progress
+## 3. Check for updates already in progress
 
-An update that already has a pull request or a thread doesn't need a new card. Check:
+An update that a person already has a pull request or a thread for doesn't need a new card. An update that only a bot's pull request covers still gets one. Check:
 
 ```bash
 gh pr list --state open --search "author:app/dependabot" --json number,title,url --limit 100
@@ -89,10 +89,14 @@ bb thread list --json 2>/dev/null | jq -r '.[] | select((.title // "") | test("d
 
 Read each bot pull request's body for the packages and versions it moves, since its title often names a group ("bump the eslint group with 4 updates"). Search bb threads once with general words and the pull request numbers, since a thread about a grouped PR won't name each package.
 
-When an open pull request covers the update, leave the card out and list it at the end of the summary with a link, noting that review-dependabot-prs handles Dependabot's. Two cases still need a mention:
+When a Dependabot or Renovate pull request covers an update, make the card anyway and record which bot pull requests it covers. Pressing the card's button replaces them: step 7 closes them once the update thread starts. Until then they stay open, so the user can still merge one through review-dependabot-prs instead. A grouped bot pull request can span two cards, such as a dev group with a major in it. Record it on each card that covers part of it.
 
-- **The pull request is behind.** It moves a package to an older version than the newest stable release. Note the newer version in the summary, since asking the bot to rebase or recreate the PR picks it up.
+When a person's pull request or a bb thread doing the update covers it, leave the card out and list it at the end of the summary with a link. A thread that only reviews a bot pull request, such as one titled `Dep #<number>`, doesn't count, since step 7 archives it along with the pull request. For a pull request that covers the update, two cases still need a mention:
+
+- **The pull request is behind.** It moves a package to an older version than the newest stable release. Note the newer version in the summary.
 - **The pull request's checks fail.** Say so in the summary, since the update isn't as safe as the PR looks.
+
+A bot pull request whose update no card covers, such as one for a version the project already has or one held back on purpose, goes at the end of the summary with a link and the reason, so the user can close it.
 
 Also drop versions the project holds back on purpose. Read the manifest for a pinned version with a comment, a `resolutions` or `overrides` entry, Renovate or Dependabot `ignore` rules, and a recent commit that reverted the same update (`git log origin/$DEFAULT --oneline -S '"<package>"' -- <manifest>`). List these at the end of the summary with the reason.
 
@@ -136,7 +140,7 @@ Otherwise, read the `impromptu-ui` skill for the file format and publish with `b
 - item `title`: `<package> <from> → <to>`, or for a group, `<ecosystem> <runtime|dev> patch and minor (<count> packages)`
 - `badges`: the verdict first (`Update now` danger when it's a security fix and success otherwise, `Worth doing` success, `Plan first` warning, `Wait` neutral), then the semver jump, then the scope, then `Security` when an advisory applies
 - `summary`: the first line says why the card has its verdict, without repeating the verdict, which the badge already shows. It's all a collapsed card shows. Then one line each for what changed, blast radius, and anything in the way.
-- `details`: the packages in a group with each one's from and to versions, the breaking changes that apply, the advisory, and links to the release notes
+- `details`: the packages in a group with each one's from and to versions, the breaking changes that apply, the advisory, and links to the release notes. When bot pull requests cover the card, end with `Replaces: <owner>/<repo>#<number> <title>` for each, as links, and say pressing the button closes them.
 - `draft`: the task for the subthread, written as described in step 7, with `draftLabel` `Task for the update thread`, so the user can edit it before starting
 - `actions`:
   - a primary `message` button, `Start update thread`, whose `text` is `Start the update thread for <item id> with this task:` followed by `{draft}` on the lines below. Make it primary on every card except `Wait`.
@@ -159,7 +163,15 @@ EOF
 
 Without `start-branch-thread`, use `bb thread spawn --new-environment worktree --base-branch "origin/$DEFAULT" --parent-self --parent-notifications stuck --title "<title>" --prompt-file -`.
 
-Then republish the item with `status` `{ "label": "Started @thread:<id>", "tone": "success" }` so the card reads as handled. Keep every other card in the file.
+Then close the bot pull requests the card replaces, as recorded in step 3. Close a grouped one only once every card that covers part of it has started, and leave it open until then.
+
+```bash
+gh pr close <number> --comment "Closing in favor of updating <package or group> to <version> by hand, which covers this bump."
+```
+
+Closing a Dependabot pull request also tells Dependabot not to open one for that version again, which is what's wanted here. A review thread for a pull request it closes, such as one a review-dependabot-prs sweep started, has nothing left to do. Archive it with `bb thread archive <id>`.
+
+Then republish the item with `status` `{ "label": "Started @thread:<id>", "tone": "success" }` so the card reads as handled, and name the closed pull requests in its summary. Keep every other card in the file.
 
 The task the card's draft holds has to stand alone, since the subthread sees nothing of this one. Write it like this:
 
