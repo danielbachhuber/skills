@@ -2,7 +2,9 @@
 
 Agent skills, one per directory under `skills/`. Each skill is a `SKILL.md`
 plus any helper files it references, and `~/.claude/skills/<name>` symlinks to
-it here.
+it here. `sync.sh` creates those links for new skills and removes links to
+deleted ones. The "Update projects" automation runs it after each pull, so a new
+skill doesn't need linking by hand.
 
 ## Look for prior art on skills.sh first
 
