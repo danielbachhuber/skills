@@ -235,7 +235,9 @@ skill. Its buttons are:
   with a caption saying what it shows, so the issue shows everything the person saw.
 - **Comment on #N**: when an open issue already covers the item, the card's draft is
   a comment for that issue, and this `message` action is the primary button, with
-  **Create issue** kept as "Create issue instead". Like Create issue, pressing it is
+  **Create issue** kept as "Create issue instead". The card's summary opens with that
+  issue as a Markdown link with its full title and number, read from `gh issue view`,
+  so the user can open it from the card's text. Like Create issue, pressing it is
   the user's confirmation: its text says to post the comment now with
   `gh issue comment`, using `{draft}` word for word, and to reply with the comment's
   link. It does not ask for a draft in `~/projects/drafts/` to confirm. It also says

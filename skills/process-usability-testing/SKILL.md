@@ -549,7 +549,10 @@ user which repository before publishing these cards.
 
 Before drafting, list the repository's open issues (`gh issue list --repo <repo> --state open
 --limit 200`). When a problem is already filed, the card offers a comment on that issue
-instead of a new one, with **Comment on issue** as its primary button. When an open issue
+instead of a new one, with **Comment on issue** as its primary button. Its `summary` opens
+with that issue as a Markdown link with its full title and number, read from `gh issue
+view`, such as "On [Import fails with no recipe found (#123)](https://github.com/<owner>/<repo>/issues/123):",
+so the user can open the issue from the card's text before deciding. When an open issue
 is related but different, link it in the draft. Merge problems that likely share a cause,
 such as several screens that stop responding, into one card that lists each symptom.
 Merge before the user acts on any card when you can. When merging later, keep the id of
