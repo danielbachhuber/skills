@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """Turn a screencast into a transcript, a set of screenshots, and one timeline.
 
-    python3 extract.py <video> [--out DIR] [--language en] [--model turbo]
+    python3 extract.py <video> [--out DIR] [--language en] [--whisper] [--model turbo]
                        [--change 0.002] [--min-gap 2.0] [--max-frames 80]
 
 Writes to DIR (default ~/projects/drafts/screencast-feedback-<video-stem>/):
 
     timeline.md      screenshots and transcript interleaved in time order; read this first
     transcript.txt   the transcript alone, one timestamped line per segment
-    transcript.json  caption segments or Whisper's raw output
+    transcript.json  caption segments or the speech model's raw output
     frames/          JPEG screenshots, long edge at most 1568px
     manifest.json    video metadata plus every frame with its time and reason
 
 Screenshots are taken once the screen settles after a change, and partway into each
-spoken phrase, then dropped when they look the same as the screenshot before them. Only ffmpeg, ffprobe, and the `whisper` CLI are needed; Python is stdlib.
+spoken phrase, then dropped when they look the same as the screenshot before them.
+
+Speech is transcribed with Cohere Transcribe 2 Nano through mlx-audio's
+`mlx_audio.stt.generate` CLI. The `whisper` CLI is the fallback when mlx-audio isn't
+installed, when --language is one Nano doesn't support, or when --whisper is passed.
+Python is stdlib.
 """
 
 import argparse
@@ -31,6 +36,9 @@ MAX_EDGE = 1568  # Larger images are downscaled by Claude anyway.
 SAMPLE_FPS = 4
 THUMB_W = 192
 PIXEL_DELTA = 12  # A thumbnail pixel counts as changed when it moves this much (0-255).
+COHERE_MODEL = "CohereLabs/cohere-transcribe-2.0-nano"
+COHERE_CLI = "mlx_audio.stt.generate"
+COHERE_LANGS = {"ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"}
 
 
 def run(cmd, **kw):
@@ -87,29 +95,69 @@ def captions(video, streams, language):
     return [], None
 
 
-def transcribe(video, out_dir, model, language):
-    if not shutil.which("whisper"):
+def pick_engine(language, force_whisper):
+    """Return "cohere" or "whisper", whichever can transcribe this recording, preferring Cohere."""
+    cohere_ok = shutil.which(COHERE_CLI) and (not language or language in COHERE_LANGS)
+    if cohere_ok and not force_whisper:
+        return "cohere"
+    if shutil.which("whisper"):
+        if not force_whisper:
+            why = (f"{language} is not a Cohere Transcribe language" if shutil.which(COHERE_CLI)
+                   else f"{COHERE_CLI} not found")
+            print(f"Falling back to Whisper: {why}.", file=sys.stderr)
+        return "whisper"
+    if force_whisper:
         sys.exit("whisper CLI not found (brew install openai-whisper)")
+    if shutil.which(COHERE_CLI):
+        sys.exit(f"{language} needs Whisper, and the whisper CLI was not found (brew install openai-whisper)")
+    sys.exit(f"No speech-to-text CLI found. Install mlx-audio (uv tool install mlx-audio), "
+             "or Whisper (brew install openai-whisper).")
+
+
+def transcribe(video, out_dir, engine, model, language):
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "audio.wav"
         run(["ffmpeg", "-v", "error", "-i", str(video), "-vn", "-ac", "1", "-ar", "16000", str(wav)])
-        cmd = ["whisper", str(wav), "--model", model, "--output_format", "json",
-               "--output_dir", tmp, "--verbose", "False", "--fp16", "False",
-               "--condition_on_previous_text", "False", "--word_timestamps", "True"]
-        if language:
-            cmd += ["--language", language]
-        print(f"Transcribing with whisper {model}...", file=sys.stderr)
+        if engine == "cohere":
+            cmd = [COHERE_CLI, "--model", COHERE_MODEL, "--audio", str(wav),
+                   "--output-path", str(Path(tmp) / "audio"), "--format", "json",
+                   "--language", language or "auto",
+                   "--gen-kwargs", json.dumps({"word_timestamps": True})]
+            print("Transcribing with Cohere Transcribe 2 Nano...", file=sys.stderr)
+        else:
+            cmd = ["whisper", str(wav), "--model", model, "--output_format", "json",
+                   "--output_dir", tmp, "--verbose", "False", "--fp16", "False",
+                   "--condition_on_previous_text", "False", "--word_timestamps", "True"]
+            if language:
+                cmd += ["--language", language]
+            print(f"Transcribing with whisper {model}...", file=sys.stderr)
         run(cmd)
         raw = json.loads((Path(tmp) / "audio.json").read_text())
-    (out_dir / "transcript.json").write_text(json.dumps(raw, indent=2))
+    (out_dir / "transcript.json").write_text(json.dumps(raw, indent=2, ensure_ascii=False))
     segments = phrases(raw.get("segments", []))
     (out_dir / "transcript.txt").write_text(
         "".join(f"[{fmt(s['start'])}] {s['text']}\n" for s in segments))
     return segments
 
 
+def is_cjk(ch):
+    return "\u3040" <= ch <= "\u30ff" or "\u3400" <= ch <= "\u9fff" or "\uf900" <= ch <= "\ufaff"
+
+
+def join_words(words):
+    """Whisper's words carry their leading space and Cohere's don't, except that Cohere
+    times Chinese and Japanese token by token, which takes no space between."""
+    text = ""
+    for w in words:
+        word = w["word"]
+        if text and not word[:1].isspace() and not (is_cjk(text[-1]) and is_cjk(word[:1])):
+            text += " "
+        text += word
+    return text.strip()
+
+
 def phrases(raw_segments, max_len=8.0, pause=0.8):
-    """Split Whisper segments, which can run 15+ seconds, into short phrases.
+    """Split transcript segments, which can run 15+ seconds, into short phrases.
 
     A phrase ends at sentence punctuation, at a pause, or after max_len seconds, so each
     remark gets its own timestamp and its own screenshot.
@@ -130,7 +178,7 @@ def phrases(raw_segments, max_len=8.0, pause=0.8):
         text = w["word"].strip()
         if (nxt is None or text.endswith((".", "?", "!")) or nxt["start"] - w["end"] > pause
                 or w["end"] - cur[0]["start"] > max_len):
-            phrase = "".join(x["word"] for x in cur).strip()
+            phrase = join_words(cur)
             if phrase:
                 out.append({"start": cur[0]["start"], "end": cur[-1]["end"], "text": phrase})
             cur = []
@@ -251,7 +299,7 @@ def write_timeline(out_dir, video, meta, frames, segments, source):
 
 TIMINGS = Path.home() / ".cache" / "screencast-feedback" / "timings.jsonl"
 # Seconds of work per second of video, used until this machine has its own history.
-DEFAULT_RATIOS = {"screens": (0.05, 0.1), "whisper": (1.0, 1.3)}
+DEFAULT_RATIOS = {"screens": (0.05, 0.1), "cohere": (0.03, 0.1), "whisper": (0.7, 3.5)}
 
 
 def ratio_range(kind):
@@ -272,10 +320,10 @@ def human(seconds):
     return f"{round(seconds / 60):.0f} minutes"
 
 
-def estimate(duration, whisper):
+def estimate(duration, engine):
     lo, hi = ratio_range("screens")
-    if whisper:
-        wlo, whi = ratio_range("whisper")
+    if engine:
+        wlo, whi = ratio_range(engine)
         lo, hi = lo + wlo, hi + whi
     low, high = human(duration * lo), human(duration * hi)
     if low == high:
@@ -284,15 +332,16 @@ def estimate(duration, whisper):
         span = f"{low.split()[0]} to {high}"
     else:
         span = f"{low} to {high}"
-    steps = "transcribing with Whisper, then taking screenshots" if whisper else "taking screenshots"
+    name = {"cohere": "Cohere Transcribe", "whisper": "Whisper"}.get(engine)
+    steps = f"transcribing with {name}, then taking screenshots" if engine else "taking screenshots"
     print(f"Estimate: about {span} for {human(duration)} of video ({steps}).",
           file=sys.stderr, flush=True)
 
 
-def record_timing(duration, screens_secs, whisper_secs):
+def record_timing(duration, screens_secs, engine, transcribe_secs):
     row = {"duration": round(duration, 1), "screens": round(screens_secs / duration, 3)}
-    if whisper_secs:
-        row["whisper"] = round(whisper_secs / duration, 3)
+    if engine and transcribe_secs:
+        row[engine] = round(transcribe_secs / duration, 3)
     try:
         TIMINGS.parent.mkdir(parents=True, exist_ok=True)
         with TIMINGS.open("a") as f:
@@ -305,8 +354,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video", type=Path)
     ap.add_argument("--out", type=Path)
-    ap.add_argument("--language", help="Whisper language code, e.g. en. Auto-detected if omitted.")
-    ap.add_argument("--model", default="turbo", help="Whisper model (default: turbo)")
+    ap.add_argument("--language", help="Language code, e.g. en. Auto-detected if omitted.")
+    ap.add_argument("--whisper", action="store_true", help="Transcribe with Whisper instead of Cohere")
+    ap.add_argument("--model", default="turbo", help="Whisper model, when Whisper runs (default: turbo)")
     ap.add_argument("--change", type=float, default=0.002,
                     help="Fraction of the screen that must change to count, 0-1 (default: 0.002)")
     ap.add_argument("--min-gap", type=float, default=2.0, help="Minimum seconds between screenshots")
@@ -329,19 +379,22 @@ def main():
     meta = probe(video)
     segments = []
     source = None
-    whisper_secs = None
+    engine = None
+    transcribe_secs = None
     if not args.no_transcript:
         segments, source = captions(video, meta["subtitles"], args.language)
-    use_whisper = not args.no_transcript and not segments and meta["has_audio"]
-    estimate(meta["duration"], use_whisper)
+    if not args.no_transcript and not segments and meta["has_audio"]:
+        engine = pick_engine(args.language, args.whisper)
+    estimate(meta["duration"], engine)
     if segments:
         (out_dir / "transcript.json").write_text(json.dumps({"source": source, "segments": segments}, indent=2))
         (out_dir / "transcript.txt").write_text("".join(f"[{fmt(s['start'])}] {s['text']}\n" for s in segments))
-    elif use_whisper:
+    elif engine:
         started = time.monotonic()
-        segments = transcribe(video, out_dir, args.model, args.language)
-        whisper_secs = time.monotonic() - started
-        source = f"whisper {args.model}" if segments else None
+        segments = transcribe(video, out_dir, engine, args.model, args.language)
+        transcribe_secs = time.monotonic() - started
+        name = "Cohere Transcribe 2 Nano" if engine == "cohere" else f"whisper {args.model}"
+        source = name if segments else None
     started = time.monotonic()
     print("Finding screen changes...", file=sys.stderr)
     samples = sample_screen(video, meta["width"], meta["height"])
@@ -349,7 +402,7 @@ def main():
     picks = candidates(meta["duration"], settles, segments, args.min_gap)
     print(f"Extracting up to {len(picks)} screenshots...", file=sys.stderr)
     frames = extract_frames(video, out_dir / "frames", picks, samples, args.change, args.max_frames)
-    record_timing(meta["duration"], time.monotonic() - started, whisper_secs)
+    record_timing(meta["duration"], time.monotonic() - started, engine, transcribe_secs)
     write_timeline(out_dir, video, meta, frames, segments, source)
     (out_dir / "manifest.json").write_text(json.dumps({
         "video": str(video),

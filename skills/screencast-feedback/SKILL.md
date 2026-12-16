@@ -26,22 +26,31 @@ python3 ~/.claude/skills/screencast-feedback/extract.py "<video>"
 ```
 
 Run it in the background. It checks for an embedded text subtitle track first and uses
-its timestamps when it can extract text. Otherwise it transcribes audio with the local
-Whisper `turbo` model, which takes about as long as the recording or a little longer.
-Nothing leaves the machine.
+its timestamps when it can extract text. Otherwise it transcribes audio on this Mac
+with Cohere Transcribe 2 Nano, which takes a few seconds per minute of recording. It
+falls back to the slower Whisper `turbo` model, which takes one to three times the
+recording's length, when mlx-audio isn't installed or `--language` is a language Nano
+doesn't support. Nano supports Arabic, Chinese, Dutch, English, French, German, Greek,
+Italian, Japanese, Korean, Polish, Portuguese, Spanish, and Vietnamese. Nothing leaves
+the machine.
 
 Within a few seconds the script prints a line starting `Estimate:`, such as "about 7
 to 10 minutes for 7 minutes of video". Wait for that line, then tell the user in one
 line how long extraction will take, and that reading the screenshots and writing the
 feedback comes after it. The estimate starts from default rates and then uses the
 last 20 runs on this machine, which the script logs to
-`~/.cache/screencast-feedback/timings.jsonl`. Pass `--language en` when you know the language, `--out <dir>` to choose where output goes
-(default `~/projects/drafts/screencast-feedback-<video name>/`), and `--no-transcript` for a silent
-recording.
+`~/.cache/screencast-feedback/timings.jsonl`. Pass `--language en` when you know the
+language, and always for a language Nano doesn't support, since Nano can't detect it
+on its own. Pass `--out <dir>` to choose where output goes (default
+`~/projects/drafts/screencast-feedback-<video name>/`), `--no-transcript` for a silent
+recording, and `--whisper` to use Whisper anyway, such as when Nano's transcript
+mishears too much.
 
 It needs `ffmpeg` and `ffprobe`. When no usable text subtitle track exists and the
-recording has audio, it also needs the `whisper` CLI (`brew install ffmpeg
-openai-whisper`). If a required tool is missing, say which and stop. Captions burned
+recording has audio, it also needs mlx-audio's `mlx_audio.stt.generate` CLI (`uv
+tool install mlx-audio`) or the `whisper` CLI (`brew install openai-whisper`). The
+first Nano run downloads its 0.9 GB of weights from Hugging Face. If a required tool
+is missing, say which and stop. Captions burned
 into the video are not a separate text track and cannot be extracted by this check.
 
 The script writes:
@@ -51,7 +60,8 @@ The script writes:
 - `frames/`: JPEG screenshots, named by position and time (`014-01m21s.jpg`).
 - `transcript.txt`: the transcript alone, one timestamped phrase per line.
 - `manifest.json` and `transcript.json`: the same data as JSON. The timeline and
-  manifest identify whether the transcript came from captions or Whisper.
+  manifest identify whether the transcript came from captions, Cohere Transcribe, or
+  Whisper.
 
 Screenshots are taken once the screen settles after a change and partway into each
 spoken phrase, then dropped when nothing visible changed. A three-minute recording
@@ -65,7 +75,8 @@ went, which is often what a later remark or retraction refers to.
 
 While reading, keep in mind:
 
-- **The transcript is approximate.** Captions and Whisper can mishear product names and labels. Use
+- **The transcript is approximate.** Captions and speech models can mishear product
+  names and labels, and Nano also transcribes music or video playing in the background. Use
   the screenshot to fix them: "lot a" on a screen showing "Parking Lot A" is
   "Parking Lot A". Quote the corrected words, and keep the original only when the
   correction is a guess.

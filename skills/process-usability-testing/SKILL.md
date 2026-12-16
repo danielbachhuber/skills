@@ -178,7 +178,7 @@ the conversation showed: who the message was to, what it said, or what was in th
 cart. That is private, and it isn't evidence about the product. The same goes for
 screenshots and quotes: none from an off-task stretch.
 
-The transcript is approximate, more so for Whisper than for Meet. Use the screenshots
+The transcript is approximate, more so for a screencast-feedback transcript than for Meet. Use the screenshots
 to work out what a misheard word was, but quote the transcript as it is, with a
 correction in brackets only when the meaning depends on it.
 
@@ -348,7 +348,7 @@ How to fill each part:
   person didn't run into or remark on, keep it only if the person reacts to it or it
   already has a card. Start the problem with "Raised by <facilitator>:" and quote the
   facilitator, with their name in the citation.
-- **Speakers.** Whisper transcripts have no speaker labels. Tell who spoke from what
+- **Speakers.** Transcripts from screencast-feedback have no speaker labels. Tell who spoke from what
   was said and what was on screen. The facilitator asks
   questions, explains the product, and refers to the person by name. The person reads
   the screen aloud and reacts to what they did. Name the speaker in a citation only
@@ -516,7 +516,7 @@ from that skill, and the key `coverage-<slug>`. Three differences:
   is too fine. Start a new stretch at the marker where the person moves to a new task or
   screen, about every two to five minutes.
 - **Transcript lines in the cards.** Copy every line of the stretch, time markers
-  included, with a blank line between lines. A Whisper transcript has no speaker names
+  included, with a blank line between lines. A screencast-feedback transcript has no speaker names
   to bold, so don't add them.
 - **Labels.** A stretch is Covered when the snapshot has its problems and its
   Walkthrough entries. Name what it backs: "Problem: The plan's week starts on Sunday",
@@ -633,5 +633,5 @@ stretches need a decision. Don't repeat the snapshot or the transcript in chat.
 | An off-task screen, such as Messages or an unrelated order, written up as part of the session | Mark it off task, count its minutes, and leave it out of Problems |
 | Describing what an off-task screen showed, such as a message or a gift in a cart | A few plain words on what it was, with no screenshot or quote |
 | Calling a store's site off task because it isn't the product | Judge by what they did there; checking the order the product sent is on task |
-| Guessing the speaker of a Whisper quote | Name the speaker only when the content makes it clear |
+| Guessing the speaker of a screencast-feedback quote | Name the speaker only when the content makes it clear |
 | Adding a card to another thread's `screencast-feedback` view | Publish the missing card in this thread |
