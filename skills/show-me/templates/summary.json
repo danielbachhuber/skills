@@ -1,0 +1,24 @@
+{
+  "number": 0,
+  "title": "<The PR's title, or the branch name for a branch with no PR>",
+  "oneLine": "<What the PR makes possible, in 25 words at most.>",
+  "who": "<member | moderator | admin | none (internal)>",
+  "acceptance": [
+    "<An end state that is true once the PR lands, such as 'An expired coupon code is refused with \"This code has expired.\"'>"
+  ],
+  "added": ["<path/to/the/most/important/new/file.tsx>"],
+  "addedCount": 0,
+  "callChain": "<EntryComponent (path/to/file.tsx)>\n  <useHook -> procedure.name>\n    <serverHandler (path/to/handler.ts)>",
+  "screens": ["<file.stories.tsx › StoryName, or a route>"],
+  "notes": "<Anything surprising, or an empty string.>",
+  "testing": {
+    "strategy": "<One sentence on how the PR tests its change.>",
+    "tests": [
+      { "kind": "<server | client | storybook | e2e | manual>",
+        "file": "<path/to/file.test.ts>",
+        "checks": "<What the test asserts, from its assertions. Add '(from the name only)' when you read only the test's name.>" }
+    ],
+    "notCovered": ["<A behavior the change has that no test checks.>"]
+  },
+  "summarizedAt": "<The PR's head commit SHA when this was written>"
+}

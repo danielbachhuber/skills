@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: Use only when the user asks to be shown a pull request visually, such as "show me #123", "/show-me <PR>", or a request for a visual version, map, or overview page of a PR's changes, whether the PR changes the UI, the server, or both, including a page of what a PR's tests cover and do not cover. Not for ordinary code reviews or PR descriptions unless the user asks for the page.
+description: Use only when the user asks to be shown a pull request or a stack of pull requests visually, such as "show me #123", "/show-me <PR>", "help me understand <Person>'s stack", or a request for a visual version, map, or overview page of a PR's or a stack's changes, whether they change the UI, the server, or both, including a page of what the tests cover and do not cover. Not for ordinary code reviews or PR descriptions unless the user asks for the page.
 argument-hint: <PR number or URL>
 ---
 
@@ -25,6 +25,10 @@ to the user in chat as a draft inline review comment (step 8), not onto the page
 The page goes in bb's thread storage and is shown inline. Nothing is committed or posted,
 and nothing is checked out into the user's own working copy. Running tests for coverage
 uses a temporary worktree under `/tmp`.
+
+For a stack of pull requests rather than one, follow [stack.md](stack.md) instead. It
+builds one page for the whole stack, and covers keeping that page in the repo and sharing
+a rendered copy when the user asks.
 
 ## 1. Fetch
 
@@ -155,7 +159,11 @@ Get the screenshots in this order:
      ```bash
      node ~/.claude/skills/show-me/trace-frames.mjs <trace.zip> /tmp/show-me/<repo>-<number>/visuals/strip-before --match 'goto|click|fill'
      ```
-3. **Nothing on screen changed,** as in a server-only PR. Leave out `visuals` and carry on:
+3. **Storybook stories,** when the PR has no visual regression report and no E2E spec
+   walks the flow. Start Storybook in a temporary worktree at each side's SHA, capture
+   the stories for the screens the PR changes with Playwright, and trim the white margins
+   (`magick -trim`). A story the PR adds has no before; set `before` to `null`.
+4. **Nothing on screen changed,** as in a server-only PR. Leave out `visuals` and carry on:
    the diagrams, examples, and tables in step 6 show the change.
 
 A table that describes what a screen shows in words is a sign a screenshot is missing.
