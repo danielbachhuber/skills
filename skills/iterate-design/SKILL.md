@@ -45,11 +45,13 @@ The **Next** line decides the shape of the design:
 
 For **Words**, search the user's documents, README, and code for the names they already use, and pick one word per concept. A dashboard that uses the document's vocabulary supports the document. If the user has described the request as one part of a larger product or page, name the larger thing now and treat the request as its first section. Don't invent a larger umbrella the user hasn't described.
 
+The user's own word wins over the code's. When the user calls something by a different name, such as "folders" where the code says "collections", use their word in the Words line and in every question and card from then on, and republish any open card that uses the old word. A question in the code's words can get an answer to a different question.
+
 When something can't be inferred, ask all the open questions together as one numbered round, as the `grill-me` skill does. Give your recommended answer for each, and word it so "yes" accepts that answer. A question that depends on another question's answer waits for the next round.
 
 A question about something on screen shows it. Under each question, include a screenshot of the current screen with the element the question names outlined and numbered, as the `explain-with-examples` skill describes. When the answers would look different, such as keeping a row of tabs or removing it, show a quick render of each answer next to the current screen, as an Impromptu UI item with variations. The user shouldn't have to know which element "the scope tabs" means to answer the question. The framing gets the same treatment: show the current screen beside it, with the elements from **Asked** and **Keep** marked.
 
-With Impromptu UI, show the framing as an editable draft the user can accept or correct. Do not move to step 2 until the user has accepted or corrected the framing. Then start the design's section in the design log (see below).
+With Impromptu UI, show the framing as an editable draft the user can accept or correct. Do not move to step 2 until every line of the framing is settled. An answer to a question settles the line it asks about, so the user doesn't need to accept the framing separately once the answers cover every line. Say which lines the answers settled, and move on. Then start the design's section in the design log (see below).
 
 ## 2. Ground it before drawing
 
@@ -86,7 +88,7 @@ Invented mockup data must reproduce this shape: the outliers, the near-empty row
 4. Products in other categories that do the same kind of job. For a screen where people either browse by category or search, a music app's genre pages are a reference.
 5. Galleries of real product screens and flows, such as [Mobbin](https://mobbin.com) for mobile apps and [Refero](https://refero.design) for the web, and the platform's guidelines, such as Apple's Human Interface Guidelines. Search a gallery by the flow or pattern, not by the product's category.
 
-For each reference, capture the screen where it does the job, and count the taps or clicks it takes to finish. Stop when new references stop showing new approaches. One screen usually needs 5 to 10 page loads. Search with general terms only, and don't send the user's product name, screens, or data to an outside service.
+For each reference, capture the screen where it does the job, and count the taps or clicks it takes to finish. A reference counts only once you have its screenshot. A product named from memory is a guess about how it works, so it doesn't count. When a site needs a sign-in you don't have, say so and leave it out. Stop when new references stop showing new approaches. One screen usually needs 5 to 10 page loads. Search with general terms only, and don't send the user's product name, screens, or data to an outside service.
 
 ## 3. Widen: first round of options
 
@@ -208,6 +210,9 @@ Fix what fails before reporting. In the report, show the result as images, follo
 | Taking the user's proposed fix as the goal | Quote it under Asked, keep it as one option, and write Working without it |
 | A question that names an element without showing it | Put a screenshot under the question with the element outlined, and a render of each answer when they look different |
 | Options drawn from memory | Find references in step 2, and label each option with the one it came from |
+| Listing references from memory | Count a reference only once it has a screenshot |
+| Asking in the code's words after the user named it differently | Switch to the user's word in Words and on every open card |
+| Holding round 1 for a separate Accept after the questions are answered | Treat each answer as settling its line of the framing |
 | Learning what has to stay from rejected rounds | Ask about Keep in step 1, as one round of questions with recommended answers |
 | Using a mean, or a median alone, for durations | Show median with p75 and p90, or a count past a threshold |
 | Repeating "still open" items at the end of every message | Ask once whether to do, park, or drop each one, and record it in the design log |
