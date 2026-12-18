@@ -112,7 +112,11 @@ One or two questions, asked together.
 ## 3. Set the outcome and appetite
 
 The **outcome** is what is different when the problem is solved, without naming a
-solution. It has to fit in one sentence, because it becomes the goal text.
+solution. It has to fit in one sentence, because it becomes the goal text. If the outcome
+names a control, a layout, or a count of them, such as "the inbox has one filter bar," it
+describes a fix. Rewrite it as what the person can do, such as "showing only unread
+messages takes the same steps whether or not a search is typed," and keep the fix as one
+shape for step 5.
 
 The **appetite** is how much the outcome is worth spending, chosen before anyone designs a
 solution. It is not an estimate. Shape Up: "Estimates start with a design and end with a
