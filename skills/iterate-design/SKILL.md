@@ -24,12 +24,18 @@ Work through the steps in order. Each one ends with something the user can corre
 Before drawing anything, write back a short framing for the user to correct. Propose your own answer to each line instead of asking open questions:
 
 ```
+Asked:    <what the user said, quoted, and where they said it>
 Who:      <the person, and what they are in the middle of>
 Moment:   <when this matters to them: while working, at a weekly review, when something goes wrong>
 Next:     <what they do about it once they see it>
-Working:  <how they would know the design is doing its job>
+Working:  <how they would know the design is doing its job, without naming a control or layout>
+Keep:     <what the design must leave as it is, such as behavior or patterns the user relies on>
 Words:    <the terms for each concept, taken from the user's own documents and code>
 ```
+
+**Asked** often holds a fix next to the complaint. In "The filters jump around when I search. Put them in one place," the complaint is the jumping and "one place" is a fix. Keep the fix as one option for step 3, not as the problem, and leave it out of **Working**. If Working names a control, a layout, or a count of them, it describes a fix. Rewrite it as what the user can do. "The filter bar is the same in both states" names a fix. "Showing only unread messages takes the same steps whether or not a search is typed" doesn't.
+
+For **Keep**, find out what has to stay before round 1, rather than learning it from rejected rounds. Ask about it with the other open questions, as described below.
 
 The **Next** line decides the shape of the design:
 
@@ -39,11 +45,17 @@ The **Next** line decides the shape of the design:
 
 For **Words**, search the user's documents, README, and code for the names they already use, and pick one word per concept. A dashboard that uses the document's vocabulary supports the document. If the user has described the request as one part of a larger product or page, name the larger thing now and treat the request as its first section. Don't invent a larger umbrella the user hasn't described.
 
-Ask one question at a time when something can't be inferred. With Impromptu UI, show the framing as an editable draft the user can accept or correct. Do not move to step 2 until the user has accepted or corrected the framing. Then start the design's section in the design log (see below).
+When something can't be inferred, ask all the open questions together as one numbered round, as the `grill-me` skill does. Give your recommended answer for each, and word it so "yes" accepts that answer. A question that depends on another question's answer waits for the next round.
+
+A question about something on screen shows it. Under each question, include a screenshot of the current screen with the element the question names outlined and numbered, as the `explain-with-examples` skill describes. When the answers would look different, such as keeping a row of tabs or removing it, show a quick render of each answer next to the current screen, as an Impromptu UI item with variations. The user shouldn't have to know which element "the scope tabs" means to answer the question. The framing gets the same treatment: show the current screen beside it, with the elements from **Asked** and **Keep** marked.
+
+With Impromptu UI, show the framing as an editable draft the user can accept or correct. Do not move to step 2 until the user has accepted or corrected the framing. Then start the design's section in the design log (see below).
 
 ## 2. Ground it before drawing
 
-Gather three things. Report them in a few lines, since they constrain every option that follows.
+Gather five things. Report them in a few lines, since they limit every option that follows.
+
+**What's already there.** When the design changes an existing screen, list each element on it that touches the problem, and the job it does for the user. When two elements do the same job, such as three controls that each open the same folder, an option that removes or merges one is often better than any option that restyles them all.
 
 **Where it could live.** List every place the user could meet this: the existing screens and the rows, headers, and toolbars on them; a new page or tab; inline next to the thing it describes; a banner, toast, or notification; a menu bar or status bar; an email or message; a command-line output. For each, note what the user is doing there and how much space it has. If the user mentions a surface you didn't list, add it and check what it can hold before mocking anything for it.
 
@@ -66,15 +78,32 @@ Prefer what exists over something new. When an option breaks an existing pattern
 
 Invented mockup data must reproduce this shape: the outliers, the near-empty rows, the 150-item list. Data that only shows the pleasant case hides the problems the user will find on the first real page.
 
+**Where others solved it.** Options drawn from memory tend to be versions of one idea. Before round 1, find a few products that already do the job from step 1, and look at how they do it. Look in this order:
+
+1. The user's own research, such as notes on competitors, interview write-ups, and analytics, in the project or a repository it links to. Note which products the users already use, and where they got stuck.
+2. Other screens in this product that do a similar job. An option that reuses one costs less to build and to learn.
+3. Direct competitors, which do the same job for the same people.
+4. Products in other categories that do the same kind of job. For a screen where people either browse by category or search, a music app's genre pages are a reference.
+5. Galleries of real product screens and flows, such as [Mobbin](https://mobbin.com) for mobile apps and [Refero](https://refero.design) for the web, and the platform's guidelines, such as Apple's Human Interface Guidelines. Search a gallery by the flow or pattern, not by the product's category.
+
+For each reference, capture the screen where it does the job, and count the taps or clicks it takes to finish. Stop when new references stop showing new approaches. One screen usually needs 5 to 10 page loads. Search with general terms only, and don't send the user's product name, screens, or data to an outside service.
+
 ## 3. Widen: first round of options
 
 Before building any options, load Claude's frontend design skill (`frontend-design:frontend-design`) if it is available, and follow it for typography, layout, and visual choices. Where the project has a design language from step 2, that language wins: use the skill to make choices the existing patterns leave open, not to restyle them.
 
-Build candidates across two axes, **where it lives** (from step 2) and **what form it takes** (from [ui-forms.md](ui-forms.md)). Read the catalog section for each job the design has to do, and consider every form there before choosing.
+Build candidates across three axes:
 
-Show **5 to 8 options** that differ in form or location, not in styling. Three tints of the same card count as one option. Each option has:
+- **Where it lives,** from step 2.
+- **What form it takes,** from [ui-forms.md](ui-forms.md). Read the catalog section for each job the design has to do, and consider every form there before choosing.
+- **What happens to the elements already there,** from step 2. Each one can stay, go, merge with another, move, or show at a different time, such as only before the user types.
+
+On an existing screen, at least one option removes or merges an element. Rearranging the same controls in every option keeps every option inside the fix the user first proposed.
+
+Show **5 to 8 options** that differ in form, location, or what happens to the existing elements, not in styling. Three tints of the same card count as one option. Each option has:
 
 - a one-line label naming its form and location, such as "Banner above the composer with a Compact button"
+- the reference from step 2 it came from, or "new" when none did
 - one sentence on when it would be the right choice
 - what it gives up
 
@@ -108,8 +137,9 @@ When the user combines parts of several options, such as "B's layout with D's nu
 "None of them yet", "I don't love these", and "more options" mean the round missed. Don't produce near-copies of the rejected options. Instead:
 
 1. Ask which option came closest and what was wrong with it, unless the feedback already says.
-2. Check whether the miss is in the framing (step 1) or the grounding (step 2), such as a surface or an existing pattern you missed. Fix that first.
-3. Widen to forms and locations from [ui-forms.md](ui-forms.md) that no earlier round tried.
+2. Rewrite the framing from step 1 with what the feedback taught, and show the changed lines before building more options. A rejected round often means a **Keep** line was missing, or **Working** named a fix. Check the grounding from step 2 as well, such as a surface or an existing pattern you missed.
+3. Ask about anything that has to stay and that the feedback exposed, as one round of questions with recommended answers and a marked screenshot under each, as in step 1.
+4. Widen to forms, locations, changes to the existing elements, and references from step 2 that no earlier round tried. When every reference has been used, look for more in the places step 2 lists.
 
 Record the rejection and its reason in the design log (see below). Never show a rejected option again without saying what changed.
 
@@ -123,7 +153,7 @@ The log has one section per design, and every design in it has a status:
 
 ```markdown
 ## Context warning (round 2, waiting on the user's pick)
-Framing: <the five lines from step 1>
+Framing: <the lines from step 1>
 Depends on: Page row tint (should use the same colors)
 
 - Round 1: strip, card, meter. Picked: meter.
@@ -174,6 +204,11 @@ Fix what fails before reporting. In the report, show the result as images, follo
 | Describing options in a list and asking the user to pick | Render each one, current design first |
 | Asking in chat which option to build | Show the options and the question above the composer with Impromptu UI |
 | Five options that are the same layout restyled | Vary form and location; use the catalog |
+| Every option rearranges the same controls | Vary what happens to the existing elements: remove, merge, move, or show at a different time |
+| Taking the user's proposed fix as the goal | Quote it under Asked, keep it as one option, and write Working without it |
+| A question that names an element without showing it | Put a screenshot under the question with the element outlined, and a render of each answer when they look different |
+| Options drawn from memory | Find references in step 2, and label each option with the one it came from |
+| Learning what has to stay from rejected rounds | Ask about Keep in step 1, as one round of questions with recommended answers |
 | Using a mean, or a median alone, for durations | Show median with p75 and p90, or a count past a threshold |
 | Repeating "still open" items at the end of every message | Ask once whether to do, park, or drop each one, and record it in the design log |
 | Losing earlier feedback after the chat is compacted | Read the design log before continuing any design |
