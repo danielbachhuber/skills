@@ -108,8 +108,14 @@ the thread goal, not here:
    3>." For example, "We will build a confirmation step on archive so that admins can see
    who still uses a project before they hide it." The outcome in step 3 and the goal text
    stay free of any solution; this sentence is where the shape joins it. Then give a
-   high-level description of the chosen shape, "rough, bounded, and solved": rough enough to leave details to the build, bounded by the no-gos, and
-   solved enough that the main pieces are known to work.
+   high-level description of the chosen shape, "rough, bounded, and solved": rough enough
+   to leave details to the build, bounded by the no-gos, and solved enough that the main
+   pieces are known to work. Describe the main pieces, what each does for the people who
+   use it, and how they connect. Leave out file paths, function names, field lists,
+   library calls, and schedules: they belong in the build, or in a research file if a
+   spike settled them. A test for each sentence: if the builder made a different
+   reasonable choice there, would the shape change? If not, the sentence is too detailed
+   for this section.
 3. **Open Questions:** decisions still waiting on the user, or "None".
 4. **Milestones:** the stages of the work set in step 6, numbered in the order they happen:
    research if it isn't done, a rough proof of concept, then incremental passes. Each has a
@@ -381,9 +387,11 @@ The chosen shape should have no ⚠️ flags left.
 
 Finish the document from the template. Open the Solution Description with "We will build
 <the chosen shape, in a few words> so that <the outcome agreed in step 3>." Then turn the
-chosen shape's parts table into its paragraphs: say what each main piece does and how
-they connect, and leave the part numbers, flags, and fit check behind. Anything you couldn't settle without the user goes
-under Open Questions. The milestones and people from step 6 fill their sections. Each
+chosen shape's parts table into its paragraphs: describe the main pieces, what each does
+for the people who use it, and how they connect. Leave behind the part numbers, flags, and
+fit check, and the file paths, function names, field lists, library calls, and schedules
+the parts table may name: they belong in the build, or in a research file if a spike
+settled them. Anything you couldn't settle without the user goes under Open Questions. The milestones and people from step 6 fill their sections. Each
 rabbit hole becomes one bullet with its resolution under Rabbit Holes and No Gos, followed
 by the no-gos.
 

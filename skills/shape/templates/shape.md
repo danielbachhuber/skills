@@ -20,9 +20,13 @@ that <the outcome from step 3>." The outcome part is the goal text and names no
 solution; the shape joins it here.
 
 Then three to five paragraphs at most, describing the chosen shape at a high level:
-rough, bounded, and solved. The main pieces, how they connect, and what a user or
-caller sees. Name the files or modules it changes. Close with one sentence on the
-shapes you passed over and why.>
+rough, bounded, and solved. Describe the main pieces, what each does for the
+people who use it, and how they connect. Leave out file paths, function names,
+field lists, library calls, and schedules: they belong in the build, or in a
+research file if a spike settled them. A test for each sentence: if the builder
+made a different reasonable choice there, would the shape change? If not, the
+sentence is too detailed for this section. Close with one sentence on the shapes
+you passed over and why.>
 
 ## Open Questions
 
