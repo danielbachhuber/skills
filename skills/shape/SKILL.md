@@ -68,13 +68,13 @@ has five sections and nothing else. The appetite goes in the thread goal, not he
    example, "Admins have to decide whether archiving a project will cut off people still
    using it." Background on how the system works comes after that sentence, or goes in a
    research file. Then cover who runs into it, what they do about it today, and why it
-   matters now. End
-   with the outcome. Counts, code references, surveys of how each team or partner does
-   things, and quotes beyond a short one go in research files, linked from the paragraph
-   they support.
-2. **Solution:** three to five paragraphs at most. A high-level description of the chosen
-   shape, "rough, bounded, and solved": rough enough to leave details to the build, bounded
-   by the no-gos, and solved enough that the main pieces are known to work.
+   matters now. End with the problem, not the outcome. Counts, code references, surveys of
+   how each team or partner does things, and quotes beyond a short one go in research
+   files, linked from the paragraph they support.
+2. **Solution:** three to five paragraphs at most. Open with the outcome from step 3 in
+   one sentence, then give a high-level description of the chosen shape, "rough, bounded,
+   and solved": rough enough to leave details to the build, bounded by the no-gos, and
+   solved enough that the main pieces are known to work.
 3. **Rabbit holes:** one bullet each, with how it was settled.
 4. **No-gos:** one bullet each.
 5. **Open questions:** decisions still waiting on the user, or "None".
@@ -210,9 +210,10 @@ head the wrong way.
 
 ### Checkpoint: is it worth it?
 
-Write the Problem section of the document, post it in chat with the appetite and the
-"not now" list, and ask above the composer with an
-Impromptu UI inline question: shape it, change the appetite, narrow further, or drop it.
+Write the Problem section of the document, and post it in chat with the outcome, the
+appetite, and the "not now" list. The outcome stays out of the document until step 7, where
+it opens the Solution. Then ask above the composer with an Impromptu UI inline question:
+shape it, change the appetite, narrow further, or drop it.
 "Not worth it now" is a good outcome, not a failure: close the goal with
 `bb tokenomics goal close not --note "<why>"` and stop.
 
@@ -311,8 +312,9 @@ The chosen shape should have no ⚠️ flags left.
 
 ## 7. Write the document and hand off
 
-Finish the document from the template. Turn the chosen shape's parts table into the Solution
-paragraphs: say what each main piece does and how they connect, and leave the part
+Finish the document from the template. Open the Solution with the outcome sentence agreed
+in step 3, as the goal text has it. Then turn the chosen shape's parts table into the
+Solution paragraphs: say what each main piece does and how they connect, and leave the part
 numbers, flags, and fit check behind. Each rabbit hole becomes one bullet with its
 resolution. Anything you couldn't settle without the user goes under Open questions.
 
