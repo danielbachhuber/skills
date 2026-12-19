@@ -173,6 +173,10 @@ instead of a six-week project.
 - **Evidence, not inference.** Each line of the problem should point to something in the
   source. If a line is your inference, mark it as one. If you can't trace it at all, drop
   it.
+- **Facts about the system aren't problems.** A fact about the system is not a problem
+  until it stops someone from doing something. For each Problem sentence, ask "is this
+  really a problem?" If the sentence describes how things are rather than what breaks for
+  someone, move it to background or a research file, and lead with the part that breaks.
 
 Ask the user only what you can't answer from the source, the code, or the thread's history.
 One or two questions, asked together.
