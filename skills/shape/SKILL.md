@@ -155,6 +155,11 @@ If the request points at existing code or a running product, look at the current
 before going further, so the problem describes what happens today rather than what you
 assume happens.
 
+When the problem is about how people do something today, look at every place that work
+happens before writing the Problem: forks and downstream copies of the repo, other tools
+the team uses, and the issue tracker. Someone may already have solved it for themselves,
+and that solution is a shape to consider.
+
 ## 2. Narrow the problem
 
 Don't take the request at face value. Ask what is really going wrong, for whom, and at what
