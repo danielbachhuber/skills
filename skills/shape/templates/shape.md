@@ -15,8 +15,9 @@ outcome.>
 
 ## Solution Description
 
-<Open with the outcome: what is different once the problem is solved, in one
-sentence, without naming a solution. It is the goal text from step 3.
+<Open with one sentence: "We will build <the chosen shape, in a few words> so
+that <the outcome from step 3>." The outcome part is the goal text and names no
+solution; the shape joins it here.
 
 Then three to five paragraphs at most, describing the chosen shape at a high level:
 rough, bounded, and solved. The main pieces, how they connect, and what a user or

@@ -95,9 +95,12 @@ the thread goal, not here:
    matters now. End with the problem, not the outcome. Counts, code references, surveys of
    how each team or partner does things, and quotes beyond a short one go in research
    files, linked from the paragraph they support.
-2. **Solution Description:** three to five paragraphs at most. Open with the outcome from step 3 in
-   one sentence, then give a high-level description of the chosen shape, "rough, bounded,
-   and solved": rough enough to leave details to the build, bounded by the no-gos, and
+2. **Solution Description:** three to five paragraphs at most. Open with one sentence in the
+   form "We will build <the chosen shape, in a few words> so that <the outcome from step
+   3>." For example, "We will build a confirmation step on archive so that admins can see
+   who still uses a project before they hide it." The outcome in step 3 and the goal text
+   stay free of any solution; this sentence is where the shape joins it. Then give a
+   high-level description of the chosen shape, "rough, bounded, and solved": rough enough to leave details to the build, bounded by the no-gos, and
    solved enough that the main pieces are known to work.
 3. **Open Questions:** decisions still waiting on the user, or "None".
 4. **Milestones:** the milestones set in step 6, in the order the work will be done, numbered. Each
@@ -254,7 +257,8 @@ head the wrong way.
 
 Write the Problem Statement in the document, and post it in chat with the outcome, the
 appetite, and the "not now" list. The outcome stays out of the document until step 7, where
-it opens the Solution Description. Then ask above the composer with an Impromptu UI inline question:
+it finishes the Solution Description's opening sentence. Then ask above the composer with
+an Impromptu UI inline question:
 shape it, change the appetite, narrow further, or drop it.
 "Not worth it now" is a good outcome, not a failure: close the goal with
 `bb tokenomics goal close not --note "<why>"` and stop.
@@ -358,10 +362,10 @@ The chosen shape should have no ⚠️ flags left.
 
 ## 7. Write the document and hand off
 
-Finish the document from the template. Open the Solution Description with the outcome
-sentence agreed in step 3, as the goal text has it. Then turn the chosen shape's parts
-table into its paragraphs: say what each main piece does and how they connect, and leave the part
-numbers, flags, and fit check behind. Anything you couldn't settle without the user goes
+Finish the document from the template. Open the Solution Description with "We will build
+<the chosen shape, in a few words> so that <the outcome agreed in step 3>." Then turn the
+chosen shape's parts table into its paragraphs: say what each main piece does and how
+they connect, and leave the part numbers, flags, and fit check behind. Anything you couldn't settle without the user goes
 under Open Questions. The milestones and people from step 6 fill their sections. Each
 rabbit hole becomes one bullet with its resolution under Rabbit Holes and No Gos, followed
 by the no-gos.
