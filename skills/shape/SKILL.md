@@ -258,9 +258,8 @@ head the wrong way.
 Write the Problem Statement in the document, and post it in chat with the outcome, the
 appetite, and the "not now" list. The outcome stays out of the document until step 7, where
 it finishes the Solution Description's opening sentence. Then ask above the composer with
-an Impromptu UI inline question:
-shape it, change the appetite, narrow further, or drop it.
-"Not worth it now" is a good outcome, not a failure: close the goal with
+an Impromptu UI inline question: shape it, change the appetite, narrow further, or drop
+it. "Not worth it now" is a good outcome, not a failure: close the goal with
 `bb tokenomics goal close not --note "<why>"` and stop.
 
 Once the user agrees, record the goal. Most threads already have one from their first
