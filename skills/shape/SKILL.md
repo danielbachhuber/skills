@@ -34,13 +34,35 @@ isn't free."
 
 ## The shaping document
 
-Each shaping session gets its own folder, `~/projects/drafts/shape-<slug>/`, named after the
-problem, such as `~/projects/drafts/shape-archive-warning/`. The document is `shape.md` in
-that folder. Write it from [templates/shape.md](templates/shape.md) and link it in chat by
-absolute path so it opens in bb.
+Each shaping session gets its own folder in the project's repo, `docs/shaping/<slug>/`, on
+its own branch, `shape/<slug>`, both named after the problem, such as
+`docs/shaping/archive-warning/` on `shape/archive-warning`. The branch keeps the reasoning
+behind the work in Git history, where anyone can find it later. The build happens on its
+own branches; the shaping branch only holds the folder.
+
+Check the branch out in its own worktree, beside the project checkout, so the thread's
+checkout keeps the branch it is on:
+
+```bash
+git fetch origin
+git worktree add -b shape/archive-warning ../acme-shape-archive-warning origin/main
+```
+
+Commit each pass of edits to the shaping branch, staging only the folder. Push it once the
+user approves the shape in step 7, not before. Don't open a pull request for it. Everything in the folder ends up in
+the repo's history, so leave out what shouldn't be there, such as credentials or private
+details from a customer conversation.
+
+The project repo is the default. Use `~/projects/drafts/shape-<slug>/`, with no branch,
+only when there's no obvious repo for the work, such as a process change or a question
+that spans several projects.
+
+The document is `shape.md` in that folder. Write it from
+[templates/shape.md](templates/shape.md) and link it in chat by absolute path, inside the
+worktree, so it opens in bb.
 
 ```
-~/projects/drafts/shape-archive-warning/
+docs/shaping/archive-warning/
 ├── shape.md              the shaping document
 ├── source.md             the request and the user's answers, verbatim
 ├── current-archive.md    research: how archiving works today, with file:line references
@@ -53,8 +75,8 @@ Statement can start as a placeholder) and pin it before anything else, then pin 
 file as you create it:
 
 ```bash
-bb impromptu-ui pin ~/projects/drafts/shape-archive-warning/shape.md --title "Shape: archive warning"
-bb impromptu-ui pin ~/projects/drafts/shape-archive-warning/source.md
+bb impromptu-ui pin ../acme-shape-archive-warning/docs/shaping/archive-warning/shape.md --title "Shape: archive warning"
+bb impromptu-ui pin ../acme-shape-archive-warning/docs/shaping/archive-warning/source.md
 ```
 
 When you delete a research file, unpin it with `bb impromptu-ui unpin <path>`. If the user
@@ -98,7 +120,7 @@ such as `current-archive.md`, and start it with a sentence on what question it a
 
 - Link each research file from the paragraph or bullet it supports, by absolute path, such
   as "Archiving hides a project from every member, including ones who opened it this week
-  ([current-archive.md](/Users/<you>/projects/drafts/shape-archive-warning/current-archive.md))."
+  ([current-archive.md](/Users/<you>/projects/acme-shape-archive-warning/docs/shaping/archive-warning/current-archive.md))."
   A research file nothing links to doesn't belong in the folder.
 - When a fact changes, such as when the user corrects you, update the research file in
   place, the same way you rewrite the document. It describes what is true now, not what
@@ -350,8 +372,9 @@ Link the document in chat by absolute path, with the milestones as a short numbe
 Ask for approval above the composer with an Impromptu UI inline question: build it, pick a
 different shape, change what's cut, or rethink the problem.
 
-Once the user approves, rewrite the goal's list from the milestones, in order. Keep the goal text and
-leave the estimate flags out, so the appetite stays as agreed:
+Once the user approves, push the shaping branch with `git push -u origin shape/<slug>`
+from its worktree. Then rewrite the goal's list from the milestones, in order. Keep the
+goal text and leave the estimate flags out, so the appetite stays as agreed:
 
 ```bash
 bb tokenomics goal refine \
@@ -368,9 +391,10 @@ Then:
 
 - If the work is tied to a GitHub issue, offer to add the problem and package to it with
   the `draft-issue-description` skill.
-- Build with `work-on`, passing it the document's path and nothing else from shaping. The
-  research files reach the build through the document's links. Use `iterate-design` first
-  if a piece needs a visual direction.
+- Build with `work-on` on a new branch, passing it the shaping branch's name and the
+  document's path in it, and nothing else from shaping. The research files reach the
+  build through the document's links. Use `iterate-design` first if a piece needs a visual
+  direction.
 
 ## During the build: the circuit breaker
 
