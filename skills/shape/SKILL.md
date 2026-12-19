@@ -131,6 +131,12 @@ Each pass of text you write into the folder, whether a new or rewritten section 
   `source.md` or the issue. Fix a claim that's wrong, mark one you inferred as an
   inference, and drop one you can't trace. Then check that each claim in `shape.md`
   matches the research file it links to.
+
+  When the evidence is a missing record, such as no entry in a log or no link between two
+  things, say what the record shows, not what it implies about people. "312 of 340
+  archived projects have no warning logged" is a fact; "most admins archive without
+  thinking about who uses the project" is an inference, and usually a wrong one, since
+  people often check things without leaving a record.
 - **Apply `unslop`.** Load the `unslop` skill and apply it to the text. Leave quotes,
   including everything in `source.md`, exactly as they were said.
 
