@@ -48,10 +48,12 @@ git fetch origin
 git worktree add -b shape/archive-warning ../acme-shape-archive-warning origin/main
 ```
 
-Commit each pass of edits to the shaping branch, staging only the folder. Push it once the
-user approves the shape in step 7, not before. Don't open a pull request for it. Everything in the folder ends up in
-the repo's history, so leave out what shouldn't be there, such as credentials or private
-details from a customer conversation.
+Don't commit as you write. Leave each pass of edits uncommitted in the worktree, show the
+user what changed, and commit it to the shaping branch only once they approve the text,
+staging only the folder. Push the branch once the user approves the shape in step 7, not
+before. Don't open a pull request for it. Everything in the folder ends up in the repo's
+history, so leave out what shouldn't be there, such as credentials or private details from
+a customer conversation.
 
 The project repo is the default. Use `~/projects/drafts/shape-<slug>/`, with no branch,
 only when there's no obvious repo for the work, such as a process change or a question
