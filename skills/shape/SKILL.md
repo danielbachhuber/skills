@@ -40,13 +40,19 @@ its own branch, `shape/<slug>`, both named after the problem, such as
 behind the work in Git history, where anyone can find it later. The build happens on its
 own branches; the shaping branch only holds the folder.
 
-Check the branch out in its own worktree, beside the project checkout, so the thread's
-checkout keeps the branch it is on:
+Check the branch out in its own worktree, beside the project checkout:
 
 ```bash
 git fetch origin
 git worktree add -b shape/archive-warning ../acme-shape-archive-warning origin/main
 ```
+
+If the repository has no commits yet, a worktree can't branch from it: first commit an
+empty `README.md` to the default branch, then add the worktree.
+
+After creating the shaping worktree, switch the thread to it with
+`update_environment_directory`, so the thread's diff shows the shaping files and the user
+can review each pass there before approving it.
 
 Don't commit as you write. Leave each pass of edits uncommitted in the worktree, show the
 user what changed, and commit it to the shaping branch only once they approve the text,
