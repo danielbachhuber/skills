@@ -33,15 +33,41 @@ isn't free."
 
 ## The shaping document
 
-Each shaping session writes one file, `~/projects/drafts/shape-<slug>.md`, named after the
-problem, such as `~/projects/drafts/shape-archive-warning.md`. Write it from
-[templates/shape.md](templates/shape.md) and link it in chat by absolute path so it opens in
-bb. The format follows this
+Each shaping session gets its own folder, `~/projects/drafts/shape-<slug>/`, named after the
+problem, such as `~/projects/drafts/shape-archive-warning/`. The document is `shape.md` in
+that folder. Write it from [templates/shape.md](templates/shape.md) and link it in chat by
+absolute path so it opens in bb.
+
+```
+~/projects/drafts/shape-archive-warning/
+├── shape.md              the shaping document
+├── source.md             the request and the user's answers, verbatim
+├── current-archive.md    research: how archiving works today, with file:line references
+└── member-activity.md    research: who archives projects, and how often
+```
+
+Pin the folder's files above the composer so the user can open them while you talk, with
+the shaping document first. When you create the folder, create `shape.md` (its Problem
+section can start as a placeholder) and pin it before anything else, then pin each other
+file as you create it:
+
+```bash
+bb impromptu-ui pin ~/projects/drafts/shape-archive-warning/shape.md --title "Shape: archive warning"
+bb impromptu-ui pin ~/projects/drafts/shape-archive-warning/source.md
+```
+
+When you delete a research file, unpin it with `bb impromptu-ui unpin <path>`. If the user
+unpinned a file, leave it off.
+
+The format follows this
 [project plan template](https://danielbachhuber.com/second-brain/project-plan-template/). It
 has five sections and nothing else. The appetite goes in the thread goal, not here:
 
-1. **Problem:** three to five paragraphs at most. What the problem is, who runs into it and
-   how often, what they do about it today, and why it matters now. End with the outcome.
+1. **Problem:** five paragraphs at most, defining the problem at a high level. What the
+   problem is, who runs into it, what they do about it today, and why it matters now. End
+   with the outcome. Counts, code references, surveys of how each team or partner does
+   things, and quotes beyond a short one go in research files, linked from the paragraph
+   they support.
 2. **Solution:** three to five paragraphs at most. A high-level description of the chosen
    shape, "rough, bounded, and solved": rough enough to leave details to the build, bounded
    by the no-gos, and solved enough that the main pieces are known to work.
@@ -49,24 +75,60 @@ has five sections and nothing else. The appetite goes in the thread goal, not he
 4. **No-gos:** one bullet each.
 5. **Open questions:** decisions still waiting on the user, or "None".
 
-This file is the only thing shaping keeps. Everything else you make along the way, such as
-the requirements list, the shapes you compared, the fit check, breadboards, screenshots of
-CURRENT, and spike experiments, exists to reach the solution and is thrown away once it has:
+### Research files
+
+A research file holds facts about the world as it is today that the document relies on
+but is too detailed to carry: what the current code does, with `file:line` references;
+counts pulled from data; how each team, partner, or fork handles the problem; the
+verbatim source material from step 1. Give each one a name that says what it covers,
+such as `current-archive.md`, and start it with a sentence on what question it answers.
+
+- Link each research file from the paragraph or bullet it supports, by absolute path, such
+  as "Archiving hides a project from every member, including ones who opened it this week
+  ([current-archive.md](/Users/<you>/projects/drafts/shape-archive-warning/current-archive.md))."
+  A research file nothing links to doesn't belong in the folder.
+- When a fact changes, such as when the user corrects you, update the research file in
+  place, the same way you rewrite the document. It describes what is true now, not what
+  you once thought.
+- When the user answers a question or new research comes in, put the detail in a research
+  file first. Then ask whether it changes the problem definition. If it does, rewrite the
+  Problem paragraph it affects; if it doesn't, a link from an existing sentence is enough.
+  Adding a paragraph per finding is how a Problem section grows past five.
+
+### What shaping throws away
+
+The folder is the only thing shaping keeps. Everything else you make along the way, such
+as the requirements list, the shapes you compared, the fit check, breadboards, and spike
+experiments, exists to reach the solution and is thrown away once it has:
 
 - Post requirements, shapes, and fit checks in chat at each checkpoint. Don't save them to
   files.
-- Put screenshots, experiments, and throwaway prototypes in `/tmp`. When a spike settles a
-  question, its finding becomes one rabbit-hole bullet, and the spike is done.
+- Put experiments and throwaway prototypes in `/tmp`. When a spike settles a question, its
+  finding becomes one rabbit-hole bullet, and the spike is done. If the finding needs more
+  than a bullet, such as the code path the spike traced, write that up as a research file
+  and link it from the bullet.
 - Once the document has a section, later steps read that section, not the chat tables that
   led to it. Earlier rounds are superseded, not reference material.
-- Hand the build the document alone. A builder that reads old shapes or spike notes picks
-  up options that were rejected and facts that have since changed.
+- Hand the build the folder: the document and the research it links. A builder that reads
+  old shapes or spike notes picks up options that were rejected and facts that have since
+  changed.
 
 The document describes the shape as it stands now. When a revision changes it, rewrite the
 paragraph or bullet in place. Don't add 🟡 markers, dated notes, struck-through sections, or
 a history of earlier rounds. If a section won't fit its limit, the shape is too big for the
 appetite or the paragraphs are carrying detail that belongs in the build: cut, don't grow
 the section.
+
+Each pass of text you write into the folder, whether a new or rewritten section of
+`shape.md` or a new or changed research file, gets two checks before you show it:
+
+- **Check each claim.** Go through the text one claim at a time and confirm it against its
+  source: open the `file:line` and read what is there, rerun the count, find the quote in
+  `source.md` or the issue. Fix a claim that's wrong, mark one you inferred as an
+  inference, and drop one you can't trace. Then check that each claim in `shape.md`
+  matches the research file it links to.
+- **Apply `unslop`.** Load the `unslop` skill and apply it to the text. Leave quotes,
+  including everything in `source.md`, exactly as they were said.
 
 Shaping sets the thread goal (`bb tokenomics goal`):
 
@@ -80,8 +142,10 @@ Shaping sets the thread goal (`bb tokenomics goal`):
 
 ## 1. Capture the source
 
-Quote the request verbatim: the user's message, the issue body, and any comments or linked
-threads that change what it asks for. Everything later has to trace back to this material.
+Quote the request verbatim in `source.md` in the shaping folder: the user's message, the
+issue body, and any comments or linked threads that change what it asks for. Everything
+later has to trace back to this material. Add the user's later answers to it as they come
+in.
 
 If the request points at existing code or a running product, look at the current behavior
 before going further, so the problem describes what happens today rather than what you
@@ -169,9 +233,9 @@ Turn the outcome into a numbered list of requirements (R0, R1, ...): what any so
 to do, without saying how. R0 is the core goal. Mark each as must-have or nice-to-have.
 Keep it to nine or fewer; group related ones if there are more.
 
-Read the code, screens, or documents the change would touch, and note what you find with
-`file:line` references. Call the existing system CURRENT. It may already meet some
-requirements, or a small change to CURRENT may be a shape of its own.
+Read the code, screens, or documents the change would touch, and write what you find to a
+research file with `file:line` references. Call the existing system CURRENT. It may already
+meet some requirements, or a small change to CURRENT may be a shape of its own.
 
 ## 5. Sketch shapes and check fit
 
@@ -268,8 +332,9 @@ Then:
 
 - If the work is tied to a GitHub issue, offer to add the problem and package to it with
   the `draft-issue-description` skill.
-- Build with `work-on`, passing it the document's path and nothing else from shaping. Use
-  `iterate-design` first if a piece needs a visual direction.
+- Build with `work-on`, passing it the document's path and nothing else from shaping. The
+  research files reach the build through the document's links. Use `iterate-design` first
+  if a piece needs a visual direction.
 
 ## During the build: the circuit breaker
 
