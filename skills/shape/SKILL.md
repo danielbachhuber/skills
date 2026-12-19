@@ -173,7 +173,7 @@ appetite or the paragraphs are carrying detail that belongs in the build: cut, d
 the section.
 
 Each pass of text you write into the folder, whether a new or rewritten section of
-`shape.md` or a new or changed research file, gets two checks before you show it:
+`shape.md` or a new or changed research file, gets three checks before you show it:
 
 - **Check each claim.** Go through the text one claim at a time and confirm it against its
   source: open the `file:line` and read what is there, rerun the count, find the quote in
@@ -186,8 +186,16 @@ Each pass of text you write into the folder, whether a new or rewritten section 
   archived projects have no warning logged" is a fact; "most admins archive without
   thinking about who uses the project" is an inference, and usually a wrong one, since
   people often check things without leaving a record.
-- **Apply `unslop`.** Load the `unslop` skill and apply it to the text. Leave quotes,
-  including everything in `source.md`, exactly as they were said.
+- **Cut repeats.** After checking claims, read each changed section from top to bottom as
+  a whole. Cut any sentence that says what another sentence already said, including a
+  claim restated as its negative, such as "All the code lives in this repo" followed by
+  "Nothing is committed to the other repo." Keep whichever version is more direct.
+- **Apply `unslop`.** Load the `unslop` skill and apply it to each changed section as a
+  whole, not only to the sentences you edited. Leave quotes, including everything in
+  `source.md`, exactly as they were said.
+
+When you show the user the pass, list what the claim check and `unslop` each changed,
+such as the phrases rewritten and the sentences cut. If a check changed nothing, say so.
 
 Shaping sets the thread goal (`bb tokenomics goal`):
 
