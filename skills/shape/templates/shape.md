@@ -30,9 +30,13 @@ shapes you passed over and why.>
 
 ## Milestones
 
-1. <First milestone, as an end state someone could check>
-2. <Next milestone, in the order the work will be done>
-3. ~<Nice-to-have milestone, last>
+<Stages of the work in the order they happen, not acceptance criteria. Research
+first if it isn't done, then a rough proof of concept of the riskiest path, then
+incremental passes that add coverage or polish.>
+
+1. **Proof of concept: <what it proves, in a few words>.** <One sentence on what is true when it's done.>
+2. **<Next stage>.** <One sentence on what is true when it's done.>
+3. ~**<Nice-to-have polish pass>.** <One sentence on what is true when it's done.>
 
 ## People
 

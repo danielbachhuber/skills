@@ -105,9 +105,10 @@ the thread goal, not here:
    high-level description of the chosen shape, "rough, bounded, and solved": rough enough to leave details to the build, bounded by the no-gos, and
    solved enough that the main pieces are known to work.
 3. **Open Questions:** decisions still waiting on the user, or "None".
-4. **Milestones:** the milestones set in step 6, in the order the work will be done, numbered. Each
-   is an end state someone could check, and each becomes a "Done is" entry in the same
-   order.
+4. **Milestones:** the stages of the work set in step 6, numbered in the order they happen:
+   research if it isn't done, a rough proof of concept, then incremental passes. Each has a
+   name for its stage and one sentence on what is true when it's done, which becomes a
+   "Done is" entry in the same order.
 5. **People:** who is responsible for what. Who decides each open question, who builds
    each milestone (the user, this thread, or a subthread), who reviews or accepts the
    work, and anyone else who has to be involved, such as design or the people who will
@@ -358,12 +359,15 @@ The chosen shape should have no ⚠️ flags left.
 
 - **No-gos:** what the work deliberately leaves out to fit the appetite. Requests that
   arrive during the build and match a no-go get pointed back to this list.
-- **Milestones:** group the work into a few pieces that can each be finished and shown on
-  their own, and put them in the order you'll build them: what has to exist first, and
-  what proves the riskiest part earliest. Mark nice-to-haves with `~` and put them last;
-  they are the first to go. Write each must-have as an end state someone could check, such
-  as "Archive warns when members are active", and keep to five or fewer. More than that
-  means the shape is too big for the appetite.
+- **Milestones:** write milestones as stages of the work in the order they happen, not as
+  acceptance criteria for the finished product. The first is usually a rough proof of
+  concept that runs the riskiest path end to end; put research before it if the research
+  isn't done. Each later milestone is an incremental pass that adds coverage or polish to
+  something that already works. Name each one for its stage, such as "Proof of concept:
+  the archive dialog lists active members for one project", and follow it with one
+  sentence on what is true when it's done. That sentence becomes the "Done is" entry. Mark
+  nice-to-have passes with `~` and put them last; they are the first to go. Keep to five
+  or fewer. More than that means the shape is too big for the appetite.
 - **People:** say who owns each milestone and each open question. When you don't know who
   should decide something, that is itself an open question.
 
