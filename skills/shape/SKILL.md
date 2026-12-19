@@ -63,8 +63,12 @@ The format follows this
 [project plan template](https://danielbachhuber.com/second-brain/project-plan-template/). It
 has five sections and nothing else. The appetite goes in the thread goal, not here:
 
-1. **Problem:** five paragraphs at most, defining the problem at a high level. What the
-   problem is, who runs into it, what they do about it today, and why it matters now. End
+1. **Problem:** five paragraphs at most, defining the problem at a high level. Open with one
+   plain sentence that states the problem: who has to do what, and what makes it hard. For
+   example, "Admins have to decide whether archiving a project will cut off people still
+   using it." Background on how the system works comes after that sentence, or goes in a
+   research file. Then cover who runs into it, what they do about it today, and why it
+   matters now. End
    with the outcome. Counts, code references, surveys of how each team or partner does
    things, and quotes beyond a short one go in research files, linked from the paragraph
    they support.
