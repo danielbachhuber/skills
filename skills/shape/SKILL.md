@@ -291,6 +291,12 @@ Read the code, screens, or documents the change would touch, and write what you 
 research file with `file:line` references. Call the existing system CURRENT. It may already
 meet some requirements, or a small change to CURRENT may be a shape of its own.
 
+When the user names a platform, library, or service to build on, survey what it offers
+before sketching shapes in step 5: the parts the user named, the features that bear on the
+requirements, and the limits that could rule a shape out, such as pricing, quotas, and
+permissions. Read its docs rather than relying on what you remember, and write the survey
+to a research file. Each shape then uses features the survey confirmed.
+
 ## 5. Sketch shapes and check fit
 
 Sketch two or three different approaches (A, B, C), each with a short title that says what
