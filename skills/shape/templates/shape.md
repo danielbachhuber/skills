@@ -1,6 +1,6 @@
 # <Name of the shaped work>
 
-## Problem
+## Problem Statement
 
 <Open with one plain sentence that states the problem: who has to do what, and
 what makes it hard. Background on how the system works comes after that sentence,
@@ -13,7 +13,7 @@ paragraph that rests on detail, such as counts, `file:line` references, or how e
 team handles it today. No tables or lists here. End with the problem, not the
 outcome.>
 
-## Solution
+## Solution Description
 
 <Open with the outcome: what is different once the problem is solved, in one
 sentence, without naming a solution. It is the goal text from step 3.
@@ -23,14 +23,21 @@ rough, bounded, and solved. The main pieces, how they connect, and what a user o
 caller sees. Name the files or modules it changes. Close with one sentence on the
 shapes you passed over and why.>
 
-## Rabbit holes
-
-- <Unknown that could swallow the appetite> → <spiked: what we found | decided: the answer>
-
-## No-gos
-
-- <What this work deliberately leaves out>
-
-## Open questions
+## Open Questions
 
 - <A decision still waiting on the user, or "None" when the shape is ready to build>
+
+## Milestones
+
+1. <First milestone, as an end state someone could check>
+2. <Next milestone, in the order the work will be done>
+3. ~<Nice-to-have milestone, last>
+
+## People
+
+- <Person or role>: <what they are responsible for: a milestone, an open question, review, or acceptance>
+
+## Rabbit Holes and No Gos
+
+- <Unknown that could swallow the appetite> → <spiked: what we found | decided: the answer>
+- No go: <what this work deliberately leaves out>

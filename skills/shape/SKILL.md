@@ -10,8 +10,9 @@ Shaping takes a request from "someone asked for something" to work that is ready
 It starts with the problem: what is really going wrong, whether solving it is worth the
 time, and how much time it is worth. Then it works out a solution concrete enough that
 building it holds no big surprises, and rough enough that the details are left to the
-build. It ends with a short document: the problem, the solution, its rabbit holes and
-no-gos, and the questions still open.
+build. It ends with a short document: the problem, the solution, the questions still
+open, the milestones in the order the work will happen, who does what, and the rabbit holes
+and no-gos.
 
 The problem statement drives everything after it. Every requirement traces to it, every
 shape is judged against it, and when a shape shows the problem was stated wrong, you go
@@ -48,7 +49,7 @@ absolute path so it opens in bb.
 
 Pin the folder's files above the composer so the user can open them while you talk, with
 the shaping document first. When you create the folder, create `shape.md` (its Problem
-section can start as a placeholder) and pin it before anything else, then pin each other
+Statement can start as a placeholder) and pin it before anything else, then pin each other
 file as you create it:
 
 ```bash
@@ -61,9 +62,10 @@ unpinned a file, leave it off.
 
 The format follows this
 [project plan template](https://danielbachhuber.com/second-brain/project-plan-template/). It
-has five sections and nothing else. The appetite goes in the thread goal, not here:
+has six sections, with the template's headings, and nothing else. The appetite goes in
+the thread goal, not here:
 
-1. **Problem:** five paragraphs at most, defining the problem at a high level. Open with one
+1. **Problem Statement:** five paragraphs at most, defining the problem at a high level. Open with one
    plain sentence that states the problem: who has to do what, and what makes it hard. For
    example, "Admins have to decide whether archiving a project will cut off people still
    using it." Background on how the system works comes after that sentence, or goes in a
@@ -71,13 +73,20 @@ has five sections and nothing else. The appetite goes in the thread goal, not he
    matters now. End with the problem, not the outcome. Counts, code references, surveys of
    how each team or partner does things, and quotes beyond a short one go in research
    files, linked from the paragraph they support.
-2. **Solution:** three to five paragraphs at most. Open with the outcome from step 3 in
+2. **Solution Description:** three to five paragraphs at most. Open with the outcome from step 3 in
    one sentence, then give a high-level description of the chosen shape, "rough, bounded,
    and solved": rough enough to leave details to the build, bounded by the no-gos, and
    solved enough that the main pieces are known to work.
-3. **Rabbit holes:** one bullet each, with how it was settled.
-4. **No-gos:** one bullet each.
-5. **Open questions:** decisions still waiting on the user, or "None".
+3. **Open Questions:** decisions still waiting on the user, or "None".
+4. **Milestones:** the milestones set in step 6, in the order the work will be done, numbered. Each
+   is an end state someone could check, and each becomes a "Done is" entry in the same
+   order.
+5. **People:** who is responsible for what. Who decides each open question, who builds
+   each milestone (the user, this thread, or a subthread), who reviews or accepts the
+   work, and anyone else who has to be involved, such as design or the people who will
+   test it.
+6. **Rabbit Holes and No Gos:** one bullet per rabbit hole with how it was settled, then
+   one bullet per thing the work deliberately leaves out.
 
 ### Research files
 
@@ -96,8 +105,8 @@ such as `current-archive.md`, and start it with a sentence on what question it a
   you once thought.
 - When the user answers a question or new research comes in, put the detail in a research
   file first. Then ask whether it changes the problem definition. If it does, rewrite the
-  Problem paragraph it affects; if it doesn't, a link from an existing sentence is enough.
-  Adding a paragraph per finding is how a Problem section grows past five.
+  Problem Statement paragraph it affects; if it doesn't, a link from an existing sentence is enough.
+  Adding a paragraph per finding is how a Problem Statement grows past five.
 
 ### What shaping throws away
 
@@ -146,7 +155,7 @@ Shaping sets the thread goal (`bb tokenomics goal`):
 |------------------|-------------|
 | Outcome | The goal text, in one sentence |
 | Appetite | The estimate: `--turns`, `--tokens`, `--minutes` |
-| Scope pieces | One "Done is" entry each, written as an end state |
+| Milestones | One "Done is" entry each, in milestone order, written as an end state |
 | No-gos | The `--reason` on the refine, so the goal's history records what was cut |
 | "Not worth it now" | The goal closed as `not` |
 
@@ -162,7 +171,7 @@ before going further, so the problem describes what happens today rather than wh
 assume happens.
 
 When the problem is about how people do something today, look at every place that work
-happens before writing the Problem: forks and downstream copies of the repo, other tools
+happens before writing the Problem Statement: forks and downstream copies of the repo, other tools
 the team uses, and the issue tracker. Someone may already have solved it for themselves,
 and that solution is a shape to consider.
 
@@ -185,7 +194,7 @@ instead of a six-week project.
   source. If a line is your inference, mark it as one. If you can't trace it at all, drop
   it.
 - **Facts about the system aren't problems.** A fact about the system is not a problem
-  until it stops someone from doing something. For each Problem sentence, ask "is this
+  until it stops someone from doing something. For each Problem Statement sentence, ask "is this
   really a problem?" If the sentence describes how things are rather than what breaks for
   someone, move it to background or a research file, and lead with the part that breaks.
 
@@ -221,9 +230,9 @@ head the wrong way.
 
 ### Checkpoint: is it worth it?
 
-Write the Problem section of the document, and post it in chat with the outcome, the
+Write the Problem Statement in the document, and post it in chat with the outcome, the
 appetite, and the "not now" list. The outcome stays out of the document until step 7, where
-it opens the Solution. Then ask above the composer with an Impromptu UI inline question:
+it opens the Solution Description. Then ask above the composer with an Impromptu UI inline question:
 shape it, change the appetite, narrow further, or drop it.
 "Not worth it now" is a good outcome, not a failure: close the goal with
 `bb tokenomics goal close not --note "<why>"` and stop.
@@ -244,8 +253,8 @@ are placeholders that step 7 replaces. When the user will review what gets made,
 entry is their acceptance, such as "Refined on your feedback."
 
 **Small batch with an obvious fix:** write the real end states now, leave out "Shaped",
-write the document with a paragraph or two in Problem and Solution, and go to `work-on`. Steps 4 to 6 can be a
-sentence each.
+write the document with a paragraph or two in Problem Statement and Solution Description,
+and go to `work-on`. Steps 4 to 6 can be a sentence each.
 
 ## 4. List requirements and read the current system
 
@@ -297,10 +306,10 @@ less.
 **When the fit check teaches you something about the problem,** go back. A shape that
 passes every row but still feels wrong means a requirement is missing. A requirement no
 shape can meet within the appetite may mean the problem is stated too broadly. Rewrite the
-Problem in the document, post the changed requirements in chat with 🟡 on the rows that
+Problem Statement in the document, post the changed requirements in chat with 🟡 on the rows that
 changed, and run the fit check again.
 
-## 6. Deal with rabbit holes, then set no-gos and scope
+## 6. Deal with rabbit holes, then set no-gos, milestones, and people
 
 A rabbit hole is an unknown that could swallow the appetite: an unclear mechanism, an edge
 case nobody has decided, a dependency on code nobody has read. For each one in the chosen
@@ -316,32 +325,38 @@ The chosen shape should have no ⚠️ flags left.
 
 - **No-gos:** what the work deliberately leaves out to fit the appetite. Requests that
   arrive during the build and match a no-go get pointed back to this list.
-- **Scope:** group the work into a few pieces that can each be finished and shown on their
-  own. Mark nice-to-haves with `~`; they are the first to go. Write each must-have as an
-  end state someone could check, such as "Archive warns when members are active", and
-  keep to five or fewer. More than that means the shape is too big for the appetite.
+- **Milestones:** group the work into a few pieces that can each be finished and shown on
+  their own, and put them in the order you'll build them: what has to exist first, and
+  what proves the riskiest part earliest. Mark nice-to-haves with `~` and put them last;
+  they are the first to go. Write each must-have as an end state someone could check, such
+  as "Archive warns when members are active", and keep to five or fewer. More than that
+  means the shape is too big for the appetite.
+- **People:** say who owns each milestone and each open question. When you don't know who
+  should decide something, that is itself an open question.
 
 ## 7. Write the document and hand off
 
-Finish the document from the template. Open the Solution with the outcome sentence agreed
-in step 3, as the goal text has it. Then turn the chosen shape's parts table into the
-Solution paragraphs: say what each main piece does and how they connect, and leave the part
-numbers, flags, and fit check behind. Each rabbit hole becomes one bullet with its
-resolution. Anything you couldn't settle without the user goes under Open questions.
+Finish the document from the template. Open the Solution Description with the outcome
+sentence agreed in step 3, as the goal text has it. Then turn the chosen shape's parts
+table into its paragraphs: say what each main piece does and how they connect, and leave the part
+numbers, flags, and fit check behind. Anything you couldn't settle without the user goes
+under Open Questions. The milestones and people from step 6 fill their sections. Each
+rabbit hole becomes one bullet with its resolution under Rabbit Holes and No Gos, followed
+by the no-gos.
 
-Link the document in chat by absolute path, with the scope as a short numbered list (`~`
-on nice-to-haves). Don't repost the document.
+Link the document in chat by absolute path, with the milestones as a short numbered list
+(`~` on nice-to-haves). Don't repost the document.
 
 Ask for approval above the composer with an Impromptu UI inline question: build it, pick a
 different shape, change what's cut, or rethink the problem.
 
-Once the user approves, rewrite the goal's list from the scope. Keep the goal text and
+Once the user approves, rewrite the goal's list from the milestones, in order. Keep the goal text and
 leave the estimate flags out, so the appetite stays as agreed:
 
 ```bash
 bb tokenomics goal refine \
   --stage "Problem and appetite agreed" --stage "Shaped" \
-  --stage "<piece 1 as an end state>" --stage "<piece 2 as an end state>" \
+  --stage "<milestone 1 as an end state>" --stage "<milestone 2 as an end state>" \
   --stage "<entry that ends the thread>" \
   --reached 2 --reason "Shaped as <shape title>. No-gos: <cut items>"
 ```
