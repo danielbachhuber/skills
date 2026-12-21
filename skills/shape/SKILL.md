@@ -96,14 +96,21 @@ The format follows this
 with one section added after the Solution Description: Success Criteria. It has these seven
 sections and nothing else. The appetite goes in the thread goal, not here:
 
-1. **Problem Statement:** five paragraphs at most, defining the problem at a high level. Open with one
-   plain sentence that states the problem: who has to do what, and what makes it hard. For
-   example, "Admins have to decide whether archiving a project will cut off people still
-   using it." Background on how the system works comes after that sentence, or goes in a
-   research file. Then cover who runs into it, what they do about it today, and why it
-   matters now. End with the problem, not the outcome. Counts, code references, surveys of
-   how each team or partner does things, and quotes beyond a short one go in research
-   files, linked from the paragraph they support.
+1. **Problem Statement:** 250 words at most, in three or four paragraphs of no more than
+   four sentences each, defining the problem at a high level. Open with one plain sentence
+   that states the problem: who has to do what, and what makes it hard. For example,
+   "Admins have to decide whether archiving a project will cut off people still using it."
+   Background on how the system works comes after that sentence, or goes in a research
+   file. Then cover who runs into it, what they do about it today, and why it matters now.
+   A problem with two parts gets one paragraph per part.
+
+   Each paragraph makes one claim and backs it with one count, quote, or example, linked
+   to the research file that holds the rest. Leave out how the evidence was found, such
+   as which thread asked for what and what came back; that story goes in the research
+   file. Counts, code references, surveys of how each team or partner does things, and
+   quotes beyond a short one go there too. Stop after the last claim. A closing paragraph
+   that sums up the others repeats the opening sentence, and the outcome belongs in the
+   Solution Description.
 2. **Solution Description:** three to five paragraphs at most. Open with one sentence in the
    form "We will build <the chosen shape, in a few words> so that <the outcome from step
    3>." For example, "We will build a confirmation step on archive so that admins can see
@@ -155,7 +162,7 @@ such as `current-archive.md`, and start it with a sentence on what question it a
 - When the user answers a question or new research comes in, put the detail in a research
   file first. Then ask whether it changes the problem definition. If it does, rewrite the
   Problem Statement paragraph it affects; if it doesn't, a link from an existing sentence is enough.
-  Adding a paragraph per finding is how a Problem Statement grows past five.
+  Adding a paragraph per finding is how a Problem Statement grows past its limit.
 
 ### What shaping throws away
 
@@ -198,7 +205,9 @@ Each pass of text you write into the folder, whether a new or rewritten section 
 - **Cut repeats.** After checking claims, read each changed section from top to bottom as
   a whole. Cut any sentence that says what another sentence already said, including a
   claim restated as its negative, such as "All the code lives in this repo" followed by
-  "Nothing is committed to the other repo." Keep whichever version is more direct.
+  "Nothing is committed to the other repo." Keep whichever version is more direct. Then
+  count the Problem Statement's words. Over 250 means detail that belongs in a research
+  file: move it there and keep the link.
 - **Apply `unslop`.** Load the `unslop` skill and apply it to each changed section as a
   whole, not only to the sentences you edited. Leave quotes, including everything in
   `source.md`, exactly as they were said.

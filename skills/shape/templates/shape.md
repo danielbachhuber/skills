@@ -6,12 +6,12 @@
 what makes it hard. Background on how the system works comes after that sentence,
 or goes in a research file.
 
-Five paragraphs at most, defining the problem at a high level: who runs into it,
-what they do about it today, and why it matters now. Link
-`source.md` for the request, and link a research file in this folder from each
-paragraph that rests on detail, such as counts, `file:line` references, or how each
-team handles it today. No tables or lists here. End with the problem, not the
-outcome.>
+250 words at most, in three or four paragraphs of no more than four sentences
+each: who runs into it, what they do about it today, and why it matters now. Each
+paragraph makes one claim with one count, quote, or example, and links the
+research file that holds the rest, such as counts, `file:line` references, or how
+each team handles it today. Link `source.md` for the request. No tables or lists
+here, and no closing paragraph that sums up the others.>
 
 ## Solution Description
 
