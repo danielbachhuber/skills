@@ -28,6 +28,15 @@ made a different reasonable choice there, would the shape change? If not, the
 sentence is too detailed for this section. Close with one sentence on the shapes
 you passed over and why.>
 
+## Success Criteria
+
+<Two to five statements someone could check once the problem is solved, each
+about the people who have the problem, naming no solution, with how to check it.
+One or two are metrics with today's number and a target.>
+
+- <Metric>: from <today's number> to <target>. Measured: <how, linking the research file>.
+- <What is true for them once it's solved>. Check: <a test, or a person trying the task>.
+
 ## Open Questions
 
 - <A decision still waiting on the user, or "None" when the shape is ready to build>
