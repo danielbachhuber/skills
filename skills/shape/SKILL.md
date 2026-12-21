@@ -15,8 +15,7 @@ like, the questions still open, the milestones in the order the work will happen
 does what, and the rabbit holes and no-gos.
 
 The problem statement drives everything after it, and the success criteria say how you'll
-know it's solved. Every requirement traces to the criteria, every shape is judged against
-them, and when a shape shows the problem was stated wrong, you go back and fix the problem
+know it's solved. Every solution is judged against the criteria, and when a shape shows the problem was stated wrong, you go back and fix the problem
 statement instead of forcing a shape to fit.
 
 The method comes from Ryan Singer's Shape Up. In
@@ -167,10 +166,10 @@ such as `current-archive.md`, and start it with a sentence on what question it a
 ### What shaping throws away
 
 The folder is the only thing shaping keeps. Everything else you make along the way, such
-as the requirements list, the shapes you compared, the fit check, breadboards, and spike
+as the solutions you compared, breadboards, and spike
 experiments, exists to reach the solution and is thrown away once it has:
 
-- Post requirements, shapes, and fit checks in chat at each checkpoint. Don't save them to
+- Post solution sketches and breadboards in chat at each checkpoint. Don't save them to
   files.
 - Put experiments and throwaway prototypes in `/tmp`. When a spike settles a question, its
   finding becomes one rabbit-hole bullet, and the spike is done. If the finding needs more
@@ -256,7 +255,7 @@ instead of a six-week project.
   they are "not now," not "never."
 - **Solutions dressed as problems.** "Add a donut to the header" is a solution. Ask what the
   user can't see or do today that the donut would fix. Keep the proposed solution as one
-  shape to consider in step 5, not as the problem.
+  solution to consider in step 4, not as the problem.
 - **Evidence, not inference.** Each line of the problem should point to something in the
   source. If a line is your inference, mark it as one. If you can't trace it at all, drop
   it.
@@ -275,7 +274,7 @@ solution. It has to fit in one sentence, because it becomes the goal text. If th
 names a control, a layout, or a count of them, such as "the inbox has one filter bar," it
 describes a fix. Rewrite it as what the person can do, such as "showing only unread
 messages takes the same steps whether or not a search is typed," and keep the fix as one
-shape for step 5.
+solution for step 4.
 
 The **success criteria** make the outcome checkable. Each one is a statement that is
 either true or false once the work ships, with how you'd find out: a count, a test, or a
@@ -292,8 +291,8 @@ without. The other criteria can be checks that pass or fail.
 Like the outcome, the criteria name no solution: "the archive dialog lists active members"
 is a mechanism, while "an admin knows who still uses a project before archiving it" is a
 criterion. Reject activity, such as "investigate archiving," and wishes nobody could
-check, such as "archiving feels safer." Two to five is enough; more usually means a
-requirement has slipped in.
+check, such as "archiving feels safer." Two to five is enough; more usually means some
+describe a solution's features.
 
 The **appetite** is how much the outcome is worth spending, chosen before anyone designs a
 solution. It is not an estimate. Shape Up: "Estimates start with a design and end with a
@@ -347,103 +346,97 @@ each, with no checkpoints between them.
 
 Work through steps 4 to 7 with the user over several turns. Don't run them all in one turn
 and present a finished shape. Each step ends at a checkpoint: post what you have in chat,
-ask above the composer with an Impromptu UI inline question, and build the next step on the answer.
-The user often knows things the code and the source don't, such as a shape they already
-have in mind, a constraint nobody wrote down, or which rough edge they'd accept.
+ask above the composer with an Impromptu UI inline question, and build the next step on
+the answer. The user often knows things the code and the source don't, such as a solution
+they already have in mind, a constraint nobody wrote down, or which rough edge they'd
+accept.
 
-- **After step 4:** the requirements, for the user to add, cut, or re-rank, and whether
-  they already have a shape in mind.
-- **During step 5:** the rough shapes, for the user to pick one or two to develop; then the
-  fit check on those, for them to choose.
-- **During step 6:** each piece of the chosen shape, one at a time, with its open
-  mechanics and the way out you propose.
-- **Step 7:** the assembled document, which by then the user has seen piece by piece.
+- **Step 4, first pass:** a wide list of directions, each in a sentence or two, for the
+  user to choose which to explore and add their own.
+- **Step 4, second pass:** two or three of those sketched as solutions, for the user to
+  pick one, combine them, or go back to the list.
+- **Step 5:** the chosen solution as a high-level Solution Description, for the user to
+  approve as the direction.
+- **Step 6:** each piece of that description, one at a time, with how it works and the way
+  out you propose for each rabbit hole in it.
+- **Step 7:** the finished document, which by then the user has seen piece by piece.
 
-When the answer to a checkpoint is obvious, such as only one shape fits the appetite, say
-so and fold it into the next checkpoint's question instead of stopping twice. Each answer
-goes into `source.md` like any other.
+When the answer to a checkpoint is obvious, such as only one solution fits the appetite,
+say so and fold it into the next checkpoint's question instead of stopping twice. Each
+answer goes into `source.md` like any other.
 
-## 4. List requirements and read the current system
-
-Turn the outcome and success criteria into a numbered list of requirements (R0, R1, ...):
-what any solution has to do, without saying how. R0 is the core goal, and each success
-criterion should be covered by at least one requirement. Mark each as must-have or
-nice-to-have. Keep it to nine or fewer; group related ones if there are more.
+## 4. Sketch solutions
 
 Read the code, screens, or documents the change would touch, and write what you find to a
-research file with `file:line` references. Call the existing system CURRENT. It may already
-meet some requirements, or a small change to CURRENT may be a shape of its own.
+research file with `file:line` references. Call the existing system CURRENT. A small
+change to CURRENT may be a solution of its own.
 
 When the user names a platform, library, or service to build on, survey what it offers
-before sketching shapes in step 5: the parts the user named, the features that bear on the
-requirements, and the limits that could rule a shape out, such as pricing, quotas, and
+before sketching: the parts the user named, the features that bear on the success
+criteria, and the limits that could rule a solution out, such as pricing, quotas, and
 permissions. Read its docs rather than relying on what you remember, and write the survey
-to a research file. Each shape then uses features the survey confirmed.
+to a research file. Each solution then uses features the survey confirmed.
 
-Post the requirements in chat and ask the user to add, cut, or re-rank them, and whether
-they have a shape in mind. A shape they name goes into step 5 alongside yours.
+Then work in two passes: go wide first, then develop a few.
 
-## 5. Sketch shapes and check fit
+**Go wide.** List five to eight directions in chat, each a short title and a sentence or
+two on the main idea, with no mechanics yet. Make them differ in kind, not only in
+detail. Look for:
 
-Work in two passes. First, sketch two or three different approaches (A, B, C) roughly:
-each with a short title that says what it does, such as "B: Warn on archive instead of new
-permissions", and two or three sentences on how it works and where it looks weak against
-the requirements. Include any shape the user named. Ask which one or two to develop, or
-whether to combine them. Don't build parts tables for shapes the user has already turned
-down.
+- a small change to CURRENT, or a rule or habit that needs no new tool;
+- borrowing what another team, tool, or piece of research already does;
+- splitting the problem by kind of case, with a different answer for each;
+- doing nothing, and what that costs.
 
-Then develop the shapes the user picked. Each is a table of parts, and each part is a
-mechanism: something to build or change, not a wish.
+Ideas the user or the research brought in are one direction each. Don't let them become
+the frame that every other option is a variation of. Then take two or three concrete
+cases from the source, such as real requests, past threads, or a trial the user named,
+and say in a line how each direction would handle each case. A case no direction handles
+well usually means the list is missing a kind of direction, or the problem has a kind of
+case the Problem Statement hasn't named. Don't recommend one yet. Ask the user which two
+or three to develop, and what's missing.
 
-| Part | Mechanism | Flag |
-|------|-----------|:----:|
-| B1 | Show a confirm dialog in `archive()` when the project has active members | |
-| B2 | Count active members from the existing membership query | ⚠️ |
+**Develop a few.** Sketch the chosen directions as solutions (A, B, C). Give each a short
+title that says what it does, such as "B: Warn on archive instead of new permissions," and
+one paragraph of prose: what the person does with it, the main pieces, and how they
+connect. Follow each with a sentence or two on the success criteria and the cases from the
+first pass: which it meets, and where it falls short or strains the appetite. Recommend
+one, comparing cost against the appetite rather than against perfection. The best
+solution is often the one that does less. Ask the user to pick one, combine them, or go
+back to the list.
 
-- A ⚠️ flag means you can say what the part does but not yet how.
-- A part must add information its requirement doesn't. "R2: users can undo" with "B3: add
-  undo" is a restatement, not a mechanism.
-- Cut parts as vertical slices through the system, not as layers such as "backend" and
-  "frontend".
+**When comparing solutions teaches you something about the problem,** go back. A solution
+that meets every criterion but still feels wrong means a criterion is missing. A criterion
+no solution can meet within the appetite may mean the problem is stated too broadly.
+Rewrite the Problem Statement or Success Criteria in the document, then compare again.
 
-Keep shapes at the level of the main pieces and how they connect. For interfaces, sketch a
-breadboard: a table of places, the affordances in each (what a user can do there), and
-where each affordance leads. The tables are the source of truth; any drawing is made from
-them. Not mockups: visual direction is for the `iterate-design` skill once the shape is
-chosen. For code and data, name the modules, data, and calls involved, and how data flows
-between them.
+## 5. Describe the chosen solution
 
-Then compare the shapes against the requirements in one table. Each cell is ✅ or ❌, with
-no third value. A flagged part can't earn a ✅, because a ✅ claims you know how the shape
-meets the requirement.
+Write the Solution Description into the document now, at a high level, following its rules
+in the section list above: the "We will build ... so that ..." sentence, then three to
+five paragraphs on the main pieces, what each does for the people who use it, and how they
+connect. Stay at the level of the pieces. Mechanics come in step 6.
 
-| Req | Requirement | Status | A | B |
-|-----|-------------|--------|---|---|
-| R0 | Members don't lose access to projects they still use | Core goal | ✅ | ✅ |
-| R1 | Fits a small batch | Must-have | ❌ | ✅ |
+For an interface, a breadboard can help you work out the pieces: a list of places, what a
+user can do in each, and where each action leads. Post it in chat, not in the document.
+Not mockups: visual direction is for the `iterate-design` skill once the shape is chosen.
 
-Explain each ❌ in one line under the table. Recommend one shape, comparing cost against
-the appetite rather than against perfection. The best shape is often the one that does
-less. Ask the user to choose before going on to step 6.
-
-**When the fit check teaches you something about the problem,** go back. A shape that
-passes every row but still feels wrong means a requirement is missing. A requirement no
-shape can meet within the appetite may mean the problem is stated too broadly. Rewrite the
-Problem Statement in the document, post the changed requirements in chat with 🟡 on the rows that
-changed, and run the fit check again.
+As you write, note in chat each piece where you can say what it does but not yet how.
+Those are the rabbit holes for step 6. Run the three checks on the section, show it, and
+ask the user to approve the direction before going on.
 
 ## 6. Deal with rabbit holes, then set no-gos, milestones, and people
 
 A rabbit hole is an unknown that could swallow the appetite: an unclear mechanism, an edge
 case nobody has decided, a dependency on code nobody has read.
 
-Work through the chosen shape one main piece at a time, starting with the riskiest. For
-each piece, show its parts, as a breadboard for an interface, its ⚠️ flags, and the way out
-you propose for each rabbit hole in it. Run the spikes you can run yourself and report what
-they found; leave decisions about what the product should do to the user. Once the user
-agrees, write that piece's paragraph into the Solution Description as its own pass, with
-the three checks, and move to the next piece. A later piece that breaks an earlier one
-sends you back to rewrite that paragraph, not to start the shape over.
+Work through the Solution Description one piece at a time, starting with the riskiest.
+For each piece, describe in chat how it works and the way out you propose for each rabbit
+hole in it. Run the spikes you can run yourself and report what they found; leave
+decisions about what the product should do to the user. Once the user agrees, revise that
+piece's paragraph in place with what was settled, as its own pass with the three checks,
+and move to the next piece. A later piece that breaks an earlier one sends you back to
+rewrite that paragraph, not to start the description over.
 
 For each rabbit hole, pick one way out before building starts:
 
@@ -453,7 +446,7 @@ For each rabbit hole, pick one way out before building starts:
   their original dates."
 - **Cut it.** Move it to the no-gos.
 
-The chosen shape should have no ⚠️ flags left.
+Every piece should end this step with a known way to work: no "what but not how" left.
 
 - **No-gos:** what the work deliberately leaves out to fit the appetite. Requests that
   arrive during the build and match a no-go get pointed back to this list.
@@ -471,16 +464,15 @@ The chosen shape should have no ⚠️ flags left.
 
 ## 7. Write the document and hand off
 
-Finish the document from the template. By now the Solution Description has a paragraph
-for each piece from step 6. Open it with "We will build <the chosen shape, in a few words>
-so that <the outcome agreed in step 3>," and read the paragraphs together: they should
-describe the main pieces, what each does for the people who use it, and how they connect.
-Leave behind the part numbers, flags, and fit check, and the file paths, function names,
-field lists, library calls, and schedules the parts tables may name: they belong in the
-build, or in a research file if a spike settled them. Anything you couldn't settle without
+Finish the document from the template. By now the Solution Description from step 5 has
+been revised piece by piece in step 6. Read it as a whole: the opening sentence and the
+paragraphs should still describe the main pieces, what each does for the people who use
+it, and how they connect. Move out anything the spikes added that is build detail, such
+as file paths, function names, field lists, library calls, and schedules. It goes to the
+build, or to a research file if a spike settled it. Anything you couldn't settle without
 the user goes under Open Questions. The milestones and people from step 6 fill their
-sections. Each rabbit hole becomes one bullet with its resolution under Rabbit Holes and No Gos, followed
-by the no-gos.
+sections. Each rabbit hole becomes one bullet with its resolution under Rabbit Holes and
+No Gos, followed by the no-gos.
 
 Link the document in chat by absolute path, with the milestones as a short numbered list
 (`~` on nice-to-haves). Don't repost the document.
@@ -518,7 +510,7 @@ Then:
   at the end of each round.
 - Before closing the goal, check each success criterion the way the document says to,
   and report which hold.
-- When feedback asks for something new, check it against the no-gos and requirements. If it
+- When feedback asks for something new, check it against the no-gos and success criteria. If it
   is outside them, say so and offer to shape it separately instead of folding it in.
 - When `goal show` reports "past estimate", stop taking new requests and re-plan:
   1. List what the thread has done, and what is left, against the outcome.
