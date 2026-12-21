@@ -7,7 +7,9 @@ what makes it hard. Background on how the system works comes after that sentence
 or goes in a research file.
 
 250 words at most, in three or four paragraphs of no more than four sentences
-each: who runs into it, what they do about it today, and why it matters now. Each
+each. Together they answer: what the problem or need is; who experiences it, how often, and
+what they do about it today; how other products, teams, or tools solve it; and
+what makes it important, urgent, or valuable to solve now. Each
 paragraph makes one claim with one count, quote, or example, and links the
 research file that holds the rest, such as counts, `file:line` references, or how
 each team handles it today. Link `source.md` for the request. No tables or lists

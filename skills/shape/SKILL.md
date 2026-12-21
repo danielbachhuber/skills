@@ -100,8 +100,17 @@ sections and nothing else. The appetite goes in the thread goal, not here:
    that states the problem: who has to do what, and what makes it hard. For example,
    "Admins have to decide whether archiving a project will cut off people still using it."
    Background on how the system works comes after that sentence, or goes in a research
-   file. Then cover who runs into it, what they do about it today, and why it matters now.
-   A problem with two parts gets one paragraph per part.
+   file. Together, the paragraphs answer the template's four questions, in whatever order
+   and grouping reads best:
+
+   - What is the problem or need to be solved?
+   - Who experiences it, how often, and what do they do about it today?
+   - How do other products, or other teams and tools, solve it?
+   - What makes it important, urgent, or valuable to solve now?
+
+   When a question has no answer yet, such as nobody having looked at how others solve
+   it, find the answer before the checkpoint in step 3 rather than leaving it out. A
+   problem with two parts gets one paragraph per part.
 
    Each paragraph makes one claim and backs it with one count, quote, or example, linked
    to the research file that holds the rest. Leave out how the evidence was found, such
@@ -207,7 +216,8 @@ Each pass of text you write into the folder, whether a new or rewritten section 
   claim restated as its negative, such as "All the code lives in this repo" followed by
   "Nothing is committed to the other repo." Keep whichever version is more direct. Then
   count the Problem Statement's words. Over 250 means detail that belongs in a research
-  file: move it there and keep the link.
+  file: move it there and keep the link. Then check that it still answers all four of its
+  questions.
 - **Apply `unslop`.** Load the `unslop` skill and apply it to each changed section as a
   whole, not only to the sentences you edited. Leave quotes, including everything in
   `source.md`, exactly as they were said.
@@ -238,9 +248,13 @@ before going further, so the problem describes what happens today rather than wh
 assume happens.
 
 When the problem is about how people do something today, look at every place that work
-happens before writing the Problem Statement: forks and downstream copies of the repo, other tools
-the team uses, and the issue tracker. Someone may already have solved it for themselves,
-and that solution is a shape to consider.
+happens before writing the Problem Statement: forks and downstream copies of the repo,
+other tools the team uses, and the issue tracker. Someone may already have solved it for
+themselves, and that solution is a shape to consider.
+
+Then look at how others solve it: competing products, the platform's own guidelines, and
+published methods or research. Write what you find to a research file. The Problem
+Statement says how others solve it, and step 4 can borrow from it.
 
 ## 2. Narrow the problem
 
