@@ -141,7 +141,8 @@ sections and nothing else. The appetite goes in the thread goal, not here:
    work, and anyone else who has to be involved, such as design or the people who will
    test it.
 7. **Rabbit Holes and No Gos:** one bullet per rabbit hole with how it was settled, then
-   one bullet per thing the work deliberately leaves out.
+   one bullet per thing the work deliberately leaves out, then one bullet per solution
+   from step 4 that wasn't chosen, with why.
 
 ### Research files
 
@@ -488,7 +489,7 @@ as file paths, function names, field lists, library calls, and schedules. It goe
 build, or to a research file if a spike settled it. Anything you couldn't settle without
 the user goes under Open Questions. The milestones and people from step 6 fill their
 sections. Each rabbit hole becomes one bullet with its resolution under Rabbit Holes and
-No Gos, followed by the no-gos.
+No Gos, followed by the no-gos and then the solutions you passed over, each with why.
 
 Link the document in chat by absolute path, with the milestones as a short numbered list
 (`~` on nice-to-haves). Don't repost the document.

@@ -25,8 +25,8 @@ people who use it, and how they connect. Leave out file paths, function names,
 field lists, library calls, and schedules: they belong in the build, or in a
 research file if a spike settled them. A test for each sentence: if the builder
 made a different reasonable choice there, would the shape change? If not, the
-sentence is too detailed for this section. Close with one sentence on the shapes
-you passed over and why.>
+sentence is too detailed for this section. Solutions you passed over go under
+Rabbit Holes and No Gos, not here.>
 
 ## Success Criteria
 
@@ -59,3 +59,4 @@ incremental passes that add coverage or polish.>
 
 - <Unknown that could swallow the appetite> → <spiked: what we found | decided: the answer>
 - No go: <what this work deliberately leaves out>
+- Passed over: <a solution not chosen> → <why, in a sentence>
