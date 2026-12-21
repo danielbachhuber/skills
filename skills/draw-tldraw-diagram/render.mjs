@@ -69,6 +69,47 @@ function serve(dir) {
 	return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)))
 }
 
+// Pixel size of a PNG or JPEG, read from its header.
+function imageSize(buf) {
+	if (buf.readUInt32BE(0) === 0x89504e47) return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20), mimeType: 'image/png' }
+	if (buf[0] === 0xff && buf[1] === 0xd8) {
+		let i = 2
+		while (i < buf.length) {
+			const marker = buf[i + 1]
+			const len = buf.readUInt16BE(i + 2)
+			if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+				return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5), mimeType: 'image/jpeg' }
+			}
+			i += 2 + len
+		}
+	}
+	throw new Error('Only PNG and JPEG images are supported')
+}
+
+// Image shapes name a file. Embed it as a data URL, so the .tldr stays
+// self-contained, and work out the shape's size from the image's aspect.
+function resolveImages(spec, specDir) {
+	for (const s of spec.shapes ?? []) {
+		if (s.type !== 'image') continue
+		if (!s.src) throw new Error(`Image "${s.id}" needs a src`)
+		const file = resolve(specDir, s.src.replace(/^~(?=\/)/, process.env.HOME))
+		if (!existsSync(file)) throw new Error(`Image "${s.id}": no file at ${file}`)
+		const buf = readFileSync(file)
+		const { w, h, mimeType } = imageSize(buf)
+		const crop = s.crop ?? { x: 0, y: 0, w, h }
+		const aspect = crop.w / crop.h
+		Object.assign(s, {
+			src: `data:${mimeType};base64,${buf.toString('base64')}`,
+			mimeType,
+			imageW: w,
+			imageH: h,
+			w: s.w ?? (s.h ? s.h * aspect : crop.w),
+			h: s.h ?? (s.w ? s.w / aspect : crop.h),
+		})
+	}
+	return spec
+}
+
 const opts = parseArgs(process.argv.slice(2))
 if (opts.help || !opts.input || !opts.out) {
 	console.error(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 14).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))
@@ -84,7 +125,7 @@ const payload = {
 	pixelRatio: opts.pixelRatio,
 	background: opts.background,
 	padding: opts.padding,
-	...(inputPath.endsWith('.tldr') ? { tldr: inputText } : { spec: JSON.parse(inputText) }),
+	...(inputPath.endsWith('.tldr') ? { tldr: inputText } : { spec: resolveImages(JSON.parse(inputText), dirname(inputPath)) }),
 }
 
 ensureBuilt()

@@ -3,6 +3,7 @@
 // text, and a list of layout problems.
 import { createRoot } from 'react-dom/client'
 import {
+	AssetRecordType,
 	Tldraw,
 	createShapeId,
 	getIndices,
@@ -78,6 +79,26 @@ function buildFromSpec(editor, spec) {
 				points: Object.fromEntries(pts.map(([x, y], i) => [`p${i}`, { id: `p${i}`, index: keys[i], x, y }])),
 				spline: s.spline ?? 'line',
 				...pick(style, ['color', 'dash', 'size']),
+			}
+		} else if (type === 'image') {
+			// render.mjs has already turned src into a data URL and filled in
+			// the image's pixel size (imageW/imageH) and the shape's w/h.
+			const assetId = AssetRecordType.createId(s.id)
+			editor.createAssets([
+				{
+					id: assetId,
+					typeName: 'asset',
+					type: 'image',
+					meta: {},
+					props: { src: s.src, w: s.imageW, h: s.imageH, mimeType: s.mimeType, name: s.id, isAnimated: false },
+				},
+			])
+			props = { assetId, w: s.w, h: s.h, altText: s.alt ?? '' }
+			if (s.crop) {
+				props.crop = {
+					topLeft: { x: s.crop.x / s.imageW, y: s.crop.y / s.imageH },
+					bottomRight: { x: (s.crop.x + s.crop.w) / s.imageW, y: (s.crop.y + s.crop.h) / s.imageH },
+				}
 			}
 		} else if (type === 'frame') {
 			props = { w: s.w ?? 400, h: s.h ?? 300, name: s.text ?? s.name ?? '' }
