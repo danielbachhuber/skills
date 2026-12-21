@@ -1,21 +1,26 @@
 ---
 name: iterate-design
-description: Use when deciding how something should look or work in a user interface, such as a new page, section, chart, dashboard, warning, or control; a question like "how might this show up" or "how should we visualize this"; a request for mockups, design options, or more directions; when proposing or listing suggested improvements to an existing screen, which each need a before and after screenshot; or when the user has rejected a round of options with "none of these" or "give me more options".
+description: Use when deciding how something should look in a user interface, such as a new page, section, chart, dashboard, warning, or control; a question like "how might this show up" or "how should we visualize this"; a request for mockups, design options, or more directions; when proposing or listing suggested improvements to an existing screen, which each need a before and after screenshot; or when the user has rejected a round of options with "none of these" or "give me more options". For a change to what a tap leads to, which steps a job has, or how a job works across screens, use iterate-ux instead.
 ---
 
 # Iterate design
 
 ## Overview
 
-The goal is the interface that solves the user's problem and is pleasant to use, reached in as few rounds as possible. Most wasted rounds come from three gaps, and each one shows up later as a visual correction:
+The goal is the interface that solves the user's problem and is pleasant to use, reached in as few rounds as possible. Most wasted rounds come from four gaps, and each one shows up later as a visual correction:
 
 - **Framing.** The design shows information when the user needed an action at a specific moment.
 - **Grounding.** The design ignores where it will live, the project's existing patterns, or what the real data looks like.
-- **Options.** The options are described in words, or are near-copies of each other, so the user can only reject them.
+- **Options.** The options are described in words, are near-copies of each other, or use only the components the app already has, so the user can only reject them.
+- **Checking.** A round reaches the user with defects a check could have caught, such as a lost button, a cropped render, or a count that doesn't match the data.
 
 Work through the steps in order. Each one ends with something the user can correct before the next one starts.
 
-**Size the work to the change.** A change to an existing screen, such as a color, a label, or one more column, follows the existing design: do steps 2 and 5, show the change, and skip the rounds of options. "Show the change" means a screenshot of the screen as it is and one with the change, taken the same way, never a description alone. When you suggest several changes at once, such as a critique of a screen, give each one its own before and after. A new screen, section, chart, or warning gets every step.
+**Send flow changes to `iterate-ux`.** When the request changes what a tap leads to, which steps a job has, or how the same job works on different screens, it belongs to the `iterate-ux` skill, which settles the flow before any screen is drawn and hands it back here. When a round here keeps turning on a question like "what happens to the item after I tap this?", stop and suggest `iterate-ux` instead of drawing more screens.
+
+**Size the work to the change.** A change to an existing screen, such as a color, a label, or one more column, follows the existing design: do steps 2 and 6, evaluate the change as step 5 describes, show the change, and skip the rounds of options. "Show the change" means a screenshot of the screen as it is and one with the change, taken the same way, never a description alone. When you suggest several changes at once, such as a critique of a screen, give each one its own before and after. A new screen, section, chart, or warning gets every step.
+
+**Run every round by [rounds.md](rounds.md).** Read it before step 3. It covers the rules this skill shares with `iterate-ux`: the where-things-stand card before the first round and after any rejection, one decision per round, the fresh reviewer, the Decided list in the design log, and what to do when a round is rejected. This file adds what is particular to visual design.
 
 **Show it above the composer.** When the `impromptu-ui` skill is available, load it before step 1 and use it at every point where the user reviews or decides: correcting the framing, picking an option from a round, choosing between versions, and approving a build. Put the renders there, one card per option with the current design first, so the user can pick and comment without typing a reply. Ask in chat only when the skill isn't available.
 
@@ -55,20 +60,30 @@ With Impromptu UI, show the framing as an editable draft the user can accept or 
 
 ## 2. Ground it before drawing
 
-Gather five things. Report them in a few lines, since they limit every option that follows.
+Gather six things. Report them in a few lines, since they limit every option that follows.
 
 **What's already there.** When the design changes an existing screen, list each element on it that touches the problem, and the job it does for the user. When two elements do the same job, such as three controls that each open the same folder, an option that removes or merges one is often better than any option that restyles them all.
 
+**The breadboard.** For every screen the design draws, make a breadboard: the elements the screen has to include, and where each one leads. Draw it with the `draw-tldraw-diagram` skill, not as a list or table:
+
+- one box per place, such as a screen, sheet, or menu, with its name at the top
+- the elements that place has to include, listed inside its box, such as a search field, a Browse all genres button, and an album row
+- an arrow from the place to each place an element leads to, labelled with the element and what it does, such as "Browse all genres → genre list"
+
+Save the rendered PNG and its `.tldr` side by side, next to the design log, so the user can open the `.tldr` in tldraw and edit it. When the user has edited it, the `.tldr` is the source: re-render the PNG from it rather than from a spec.
+
+Start from the elements on the current screen, the **Keep** line, and the flow `iterate-ux` handed over, if there is one. Ask about any element you aren't sure has to stay, with the step 1 questions. Options lose buttons when nobody wrote down that the screen needed them. Update the breadboard whenever the user adds, removes, or moves an element, and re-render it before the next round is built.
+
 **Where it could live.** List every place the user could meet this: the existing screens and the rows, headers, and toolbars on them; a new page or tab; inline next to the thing it describes; a banner, toast, or notification; a menu bar or status bar; an email or message; a command-line output. For each, note what the user is doing there and how much space it has. If the user mentions a surface you didn't list, add it and check what it can hold before mocking anything for it.
 
-**The design language.** Look for a design library first: a component library, design tokens, a Storybook, or a style guide in the repository or its dependencies. Use its components and tokens. If there isn't one, read the most recently written screens and note the patterns they share:
+**The design language.** Look for a design library first: a component library, design tokens, a Storybook, or a style guide in the repository or its dependencies. Note its components and tokens, and the project's written design rules, such as a `docs/design.md`, since step 5 checks every option against them. If there isn't a library, read the most recently written screens and note the patterns they share:
 
 - severity and status colors, and how they are applied (tint, border, text weight)
 - how numbers, dates, and durations are formatted
 - controls for time ranges, filters, and paging
 - empty, loading, and error states
 
-Prefer what exists over something new. When an option breaks an existing pattern, say so on the option.
+Use the library's tokens, colors, and type in every option, but not only its components: a round built from the components it already has can only rearrange them. When an option uses a component the library doesn't have, or breaks an existing pattern, say so on the option.
 
 **The real data.** Query the real data before any mockup. Record:
 
@@ -80,19 +95,22 @@ Prefer what exists over something new. When an option breaks an existing pattern
 
 Invented mockup data must reproduce this shape: the outliers, the near-empty rows, the 150-item list. Data that only shows the pleasant case hides the problems the user will find on the first real page.
 
-**Where others solved it.** Options drawn from memory tend to be versions of one idea. Before round 1, find a few products that already do the job from step 1, and look at how they do it. Look in this order:
+**Where others solved it.** Options drawn from memory, or only from the product's own screens, tend to be versions of one idea. Before every round, find products and design systems that already do the job from step 1, and look at how they do it. Look in these places:
 
 1. The user's own research, such as notes on competitors, interview write-ups, and analytics, in the project or a repository it links to. Note which products the users already use, and where they got stuck.
-2. Other screens in this product that do a similar job. An option that reuses one costs less to build and to learn.
-3. Direct competitors, which do the same job for the same people.
-4. Products in other categories that do the same kind of job. For a screen where people either browse by category or search, a music app's genre pages are a reference.
-5. Galleries of real product screens and flows, such as [Mobbin](https://mobbin.com) for mobile apps and [Refero](https://refero.design) for the web, and the platform's guidelines, such as Apple's Human Interface Guidelines. Search a gallery by the flow or pattern, not by the product's category.
+2. Direct competitors, which do the same job for the same people.
+3. Products in other categories that do the same kind of job. For a screen where people either browse by category or search, a music app's genre pages are a reference.
+4. Galleries of real product screens and flows, such as [Mobbin](https://mobbin.com) for mobile apps and [Refero](https://refero.design) for the web. Search a gallery by the flow or pattern, not by the product's category.
+5. The platform's guidelines, such as Apple's Human Interface Guidelines or Material Design, and public design systems, such as [Polaris](https://polaris.shopify.com) and [Primer](https://primer.style), for the components they use for the job and the rules they give for it.
+6. Other screens in this product that do a similar job. An option that reuses one costs less to build and to learn, but these never make up the whole list.
 
-For each reference, capture the screen where it does the job, and count the taps or clicks it takes to finish. A reference counts only once you have its screenshot. A product named from memory is a guess about how it works, so it doesn't count. When a site needs a sign-in you don't have, say so and leave it out. Stop when new references stop showing new approaches. One screen usually needs 5 to 10 page loads. Search with general terms only, and don't send the user's product name, screens, or data to an outside service.
+Every round needs references from at least two of places 2 to 5, not only the product's own screens. For each reference, capture the screen where it does the job, and count the taps or clicks it takes to finish. A reference counts only once you have its screenshot. A product named from memory is a guess about how it works, so it doesn't count. When a site needs a sign-in you don't have, say so and leave it out. Stop when new references stop showing new approaches. One screen usually needs 5 to 10 page loads. Search with general terms only, and don't send the user's product name, screens, or data to an outside service.
 
 ## 3. Widen: first round of options
 
-Before building any options, load Claude's frontend design skill (`frontend-design:frontend-design`) if it is available, and follow it for typography, layout, and visual choices. Where the project has a design language from step 2, that language wins: use the skill to make choices the existing patterns leave open, not to restyle them.
+Before building any options, publish the where-things-stand card from [rounds.md](rounds.md) and wait for the user to confirm it. Name the round's one decision at the top, such as "where the warning lives and what form it takes", and keep everything else the same across the options.
+
+Load Claude's frontend design skill (`frontend-design:frontend-design`) if it is available, and follow it for typography, layout, and visual choices. Where the project has a design language from step 2, that language wins: use the skill to make choices the existing patterns leave open, not to restyle them.
 
 Build candidates across three axes:
 
@@ -100,12 +118,14 @@ Build candidates across three axes:
 - **What form it takes,** from [ui-forms.md](ui-forms.md). Read the catalog section for each job the design has to do, and consider every form there before choosing.
 - **What happens to the elements already there,** from step 2. Each one can stay, go, merge with another, move, or show at a different time, such as only before the user types.
 
-On an existing screen, at least one option removes or merges an element. Rearranging the same controls in every option keeps every option inside the fix the user first proposed.
+On an existing screen, at least one option removes or merges an element. In every round, at least one option uses a component the design library doesn't have yet, taken from a reference outside the product. Label it "new component", and name the component it would add to the library. Rearranging the same controls in every option keeps every option inside the fix the user first proposed.
 
 Show **5 to 8 options** that differ in form, location, or what happens to the existing elements, not in styling. Three tints of the same card count as one option. Each option has:
 
 - a one-line label naming its form and location, such as "Banner above the composer with a Compact button"
 - the reference from step 2 it came from, or "new" when none did
+- each breadboard element it leaves out or moves to another screen, and why. An option may remove an element, but it says so.
+- whether it uses only the library's components or adds one
 - one sentence on when it would be the right choice
 - what it gives up
 
@@ -120,12 +140,49 @@ For each option, show:
 - the current design first, so the change is visible
 - the typical case and the extreme cases from step 2: the outlier, the empty state, the longest list
 - a wide and a narrow layout, when the surface can be narrow
+- the breadboard of each screen it draws, at the top of the card, as step 5 describes
 
-Show the round above the composer with Impromptu UI, one card per option with its renders, so the user can pick and comment on each item. Without it, use the review surface the environment provides, such as a review panel or a page of side-by-side screenshots. For charts, follow the dataviz skill if it is available.
+Render each option as a story or page the project's tools can run, such as a Storybook story, when the project has one. A screenshot alone can't be checked for missing controls or tap sizes.
 
-## 5. Narrow: second round
+For charts, follow the dataviz skill if it is available.
 
-When the user picks a form, show **3 or 4 versions of it** that vary the details that change how it reads:
+## 5. Evaluate the round before showing it
+
+Set up the reviewer as "Evaluate before showing" in [rounds.md](rounds.md) describes. Besides what that lists, give it the stories or pages behind each render, each screen's breadboard, the real data's shape from step 2 with the fixture each render uses, and the project's written design rules.
+
+The reviewer runs the checks that have a right answer first:
+
+- every element on the screen's breadboard is present, visible, and leads where the breadboard says. An element the option leaves out without saying so on its card fails.
+- nothing is clipped, cropped, or cut off, in every case and layout step 4 renders
+- every count, total, and label on screen matches the fixture behind it
+- tap targets and control heights pass the project's checks, such as `pnpm tap-targets` and `pnpm control-heights`, or are measured against the platform's minimum when the project has none
+
+It also lists, for each option, how it uses the design library:
+
+- **As is:** library components used without changes, such as Button and SearchField.
+- **Changed:** library components the option alters, and how, such as a new size, variant, color, or shape.
+- **New:** components the library doesn't have.
+
+New and changed components are allowed. The list makes sure the user knows about each one before picking, instead of having to ask whether an option fits the design system.
+
+Then it reads each render against the project's written design rules and lists every violation, with the rule it breaks and where on the render.
+
+Fix or drop what fails, and report it above the round, as [rounds.md](rounds.md) describes. When dropping options leaves fewer than five, build more from references the round hasn't used. Then show the round above the composer with Impromptu UI, one card per option with its renders, so the user can pick and comment on each item.
+
+Each card's summary opens with the breadboard of every screen the option draws, in this order:
+
+1. The rendered breadboard as a Markdown image with an absolute path, such as `![Library breadboard](/absolute/path/library-breadboard.png)`.
+2. A link to its `.tldr` under the image, so the user can open it and edit it.
+3. The recommendation, and a "Checked against the breadboard" line that names any element the option moves or leaves out.
+4. The design library line from the evaluation, such as "Library: Button, SearchField as is. Chip changed: new small size. New: SegmentedFilter."
+
+The breadboard goes in the summary, not inside the option's images, and the summary shows the image rather than only linking the file. The images hold only the renders of the option. Without Impromptu UI, use the review surface the environment provides, such as a review panel or a page of side-by-side screenshots.
+
+Every round gets this evaluation, including the narrowed rounds in step 6 and a single before and after change.
+
+## 6. Narrow: second round
+
+When the user picks a form, show **3 or 4 versions of it** that vary the details that change how it reads. Look again at the references from step 2, and find more, for how they handle these details:
 
 - density and how much is shown before a click
 - labels and units, read aloud as a sentence ("148 requested · 241 given", not "241 of 148")
@@ -136,14 +193,11 @@ When the user combines parts of several options, such as "B's layout with D's nu
 
 ## When a round is rejected
 
-"None of them yet", "I don't love these", and "more options" mean the round missed. Don't produce near-copies of the rejected options. Instead:
+Follow "When a round is rejected" in [rounds.md](rounds.md). In this skill, also:
 
-1. Ask which option came closest and what was wrong with it, unless the feedback already says.
-2. Rewrite the framing from step 1 with what the feedback taught, and show the changed lines before building more options. A rejected round often means a **Keep** line was missing, or **Working** named a fix. Check the grounding from step 2 as well, such as a surface or an existing pattern you missed.
-3. Ask about anything that has to stay and that the feedback exposed, as one round of questions with recommended answers and a marked screenshot under each, as in step 1.
-4. Widen to forms, locations, changes to the existing elements, and references from step 2 that no earlier round tried. When every reference has been used, look for more in the places step 2 lists.
-
-Record the rejection and its reason in the design log (see below). Never show a rejected option again without saying what changed.
+- Check **Keep** and **Working** from step 1 first, and the grounding from step 2, such as a surface or an existing pattern you missed. Add any element the feedback named to the breadboard.
+- Put a marked screenshot under each question about what has to stay, as in step 1.
+- Widen to forms, locations, and changes to the existing elements that no earlier round tried, and to references from the places step 2 lists.
 
 ## Keep a design log
 
@@ -156,10 +210,12 @@ The log has one section per design, and every design in it has a status:
 ```markdown
 ## Context warning (round 2, waiting on the user's pick)
 Framing: <the lines from step 1>
+Breadboard: context-warning-breadboard.png and .tldr (Compact button added round 1)
 Depends on: Page row tint (should use the same colors)
 
-- Round 1: strip, card, meter. Picked: meter.
-- Round 2: amber vs red thresholds. Open.
+Decided:
+1. A meter in the header, not a banner. ("I want it where I already look", round 1)
+Open: 2. Amber vs red thresholds. (round 2)
 
 Asks:
 - [x] One-click Compact (round 1 feedback)
@@ -184,7 +240,7 @@ Rules for the log:
 
 End each report with a short status line for each active design: its name, its round, and what it is waiting on. When the round ends on a choice, such as which option to build or whether to build the picked one, ask it above the composer with Impromptu UI, not in chat.
 
-## 6. Check the build against the moment
+## 7. Check the build against the moment
 
 After building, open it in the real app with real data, and read it as the user would at the moment from step 1:
 
@@ -193,7 +249,11 @@ After building, open it in the real app with real data, and read it as the user 
 - Are the outliers visible, rather than hidden by a median or a shared scale?
 - Can the user take the action from step 1 right where they see the problem, and does it work?
 
-Fix what fails before reporting. In the report, show the result as images, following show-dont-tell if it is available, and say which checks were done on real data and which only on fixtures.
+Fix what fails before reporting.
+
+When the picked option uses a component the design library didn't have, or changes one, add or update it in the library in the same change, the way the library's other components are added, such as with its own story. Add or update its entry in the project's design docs too, written like the entries already there: what it's for, and when to use it instead of the components next to it.
+
+In the report, show the result as images, following show-dont-tell if it is available, and say which checks were done on real data and which only on fixtures.
 
 ## Common mistakes
 
@@ -201,7 +261,7 @@ Fix what fails before reporting. In the report, show the result as images, follo
 | --- | --- |
 | Adding numbers to every row when the problem is a few outliers | Flag the outliers where the user will see them, with the action next to the flag |
 | Mocking only the target surface, then learning about another one | List every surface in step 2 and confirm which ones matter |
-| Inventing a new color or badge style | Use the design library, or the pattern the newest screens use |
+| Inventing a new color or type style | Use the design library's tokens, or the pattern the newest screens use |
 | Mockup data that is evenly spread and well behaved | Copy the real distribution: tails, empties, long lists, long names |
 | Describing options in a list and asking the user to pick | Render each one, current design first |
 | Asking in chat which option to build | Show the options and the question above the composer with Impromptu UI |
@@ -210,6 +270,11 @@ Fix what fails before reporting. In the report, show the result as images, follo
 | Taking the user's proposed fix as the goal | Quote it under Asked, keep it as one option, and write Working without it |
 | A question that names an element without showing it | Put a screenshot under the question with the element outlined, and a render of each answer when they look different |
 | Options drawn from memory | Find references in step 2, and label each option with the one it came from |
+| Every option built only from the app's existing components | Gather outside references each round, and let at least one option use a component the library doesn't have |
+| An option quietly drops a button the screen needs | Draw each screen's breadboard in step 2, show it on every option's card, and have step 5 check every element |
+| A round reaches the user with a lost button, a cropped render, or a wrong count | Have a fresh reviewer check every option in step 5, and fix or drop what fails |
+| Asking the reviewer which option is best | Have it list violations only; the user picks |
+| A new component wins but stays in the one screen | Add it to the design library and its entry to the design docs |
 | Listing references from memory | Count a reference only once it has a screenshot |
 | Asking in the code's words after the user named it differently | Switch to the user's word in Words and on every open card |
 | Holding round 1 for a separate Accept after the questions are answered | Treat each answer as settling its line of the framing |
