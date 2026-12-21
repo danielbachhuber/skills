@@ -345,11 +345,10 @@ each, with no checkpoints between them.
 ## Work out the solution with the user
 
 Work through steps 4 to 7 with the user over several turns. Don't run them all in one turn
-and present a finished shape. Each step ends at a checkpoint: post what you have in chat,
-ask above the composer with an Impromptu UI inline question, and build the next step on
-the answer. The user often knows things the code and the source don't, such as a solution
-they already have in mind, a constraint nobody wrote down, or which rough edge they'd
-accept.
+and present a finished shape. The user often knows things the code and the source don't,
+such as a solution they already have in mind, a constraint nobody wrote down, or which
+rough edge they'd accept. Each step ends at a checkpoint above the composer, and you build
+the next step on the answer:
 
 - **Step 4, first pass:** a wide list of directions, each in a sentence or two, for the
   user to choose which to explore and add their own.
@@ -360,6 +359,21 @@ accept.
 - **Step 6:** each piece of that description, one at a time, with how it works and the way
   out you propose for each rabbit hole in it.
 - **Step 7:** the finished document, which by then the user has seen piece by piece.
+
+How to ask depends on the checkpoint:
+
+- **Choosing among options,** such as the directions and solutions in step 4: publish an
+  Impromptu UI view with the `cards` layout and one item per option, with the cases or
+  criteria in the view's `compare` so the side panel shows a grid of options against
+  them. The item's title is the option's name, and its `fit` gives a one or two word
+  verdict per case, such as "Strong", "Partly", or "No help". Its summary holds the whole
+  option: the idea, then a line on how it handles each case. Add a badge for where it came from, such as "Your idea"
+  or "Research"; buttons to develop or choose it and to skip it; and a `note` field for
+  push-back. Make the last item a `closing` item that sends the user's picks back with
+  `{tally}` and has a draft field for what's missing. Chat then gives a short lead-in and
+  doesn't repeat the cards.
+- **Approving a step,** such as the Solution Description in step 5: an Impromptu UI
+  inline question.
 
 When the answer to a checkpoint is obvious, such as only one solution fits the appetite,
 say so and fold it into the next checkpoint's question instead of stopping twice. Each
@@ -393,8 +407,9 @@ the frame that every other option is a variation of. Then take two or three conc
 cases from the source, such as real requests, past threads, or a trial the user named,
 and say in a line how each direction would handle each case. A case no direction handles
 well usually means the list is missing a kind of direction, or the problem has a kind of
-case the Problem Statement hasn't named. Don't recommend one yet. Ask the user which two
-or three to develop, and what's missing.
+case the Problem Statement hasn't named. Don't recommend one yet. Put the directions in a
+cards view, one card each with its cases, and ask the user which two or three to develop,
+and what's missing.
 
 **Develop a few.** Sketch the chosen directions as solutions (A, B, C). Give each a short
 title that says what it does, such as "B: Warn on archive instead of new permissions," and
@@ -402,8 +417,9 @@ one paragraph of prose: what the person does with it, the main pieces, and how t
 connect. Follow each with a sentence or two on the success criteria and the cases from the
 first pass: which it meets, and where it falls short or strains the appetite. Recommend
 one, comparing cost against the appetite rather than against perfection. The best
-solution is often the one that does less. Ask the user to pick one, combine them, or go
-back to the list.
+solution is often the one that does less. Put the solutions in a cards view, one card
+each, with the recommendation as a badge, and ask the user to pick one, combine them, or
+go back to the list.
 
 **When comparing solutions teaches you something about the problem,** go back. A solution
 that meets every criterion but still feels wrong means a criterion is missing. A criterion
