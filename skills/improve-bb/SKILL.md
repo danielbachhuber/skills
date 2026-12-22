@@ -30,7 +30,8 @@ bb thread show --self --json | jq '.thread.projectId'
 ```
 
 If the prompt says "Use the improve-bb skill to investigate", or the project is
-`null` and the user's request is right here, you are the investigation thread.
+`proj_personal` (no project) and the user's request is right here, you are the
+investigation thread.
 Go to "Investigate". Otherwise go to "Hand it off".
 
 ## Hand it off
@@ -60,12 +61,14 @@ Do this, then go back to whatever the thread was doing.
    What happened: <what the agent did, and which skill, plugin, or project command was involved>
    ```
 
-3. **Start the thread outside every project.** Leave out `--project` and use a
-   fresh personal folder, so no repository is checked out and the investigation
-   can look anywhere:
+3. **Start the thread outside every project.** Pass `--project proj_personal`,
+   which is what the composer's "No project" option uses, with a fresh personal
+   folder, so no repository is checked out and the investigation can look
+   anywhere. `--project` is required; if you leave it out, the spawn fails.
+   Don't fall back to another project or folder when it does:
 
    ```bash
-   bb thread spawn --new-environment personal \
+   bb thread spawn --project proj_personal --new-environment personal \
      --provider <this thread's providerId> \
      --title "Improve bb: <the problem, in a few words>" \
      --prompt-file /tmp/improve-bb/handoff-<this thread's id>.md --json
@@ -197,7 +200,8 @@ when they confirm. Archive after it is filed.
   do with its task. Hand it off.
 - **Starting the investigation in a project.** A project checks out one
   repository and points the search at it. The fix is as likely to live in
-  another one.
+  another one. When the spawn fails, fix the command rather than retrying it
+  in the source thread's project.
 - **Writing instructions around broken tooling.** "Always pass `--no-cache`"
   in AGENTS.md leaves the slow default in place for everyone who doesn't read
   it. Fix the command when the project's tooling is the cause.
