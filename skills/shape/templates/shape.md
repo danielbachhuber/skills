@@ -59,6 +59,6 @@ incremental passes that add coverage or polish.>
 
 ## Rabbit Holes and No Gos
 
-- <Unknown that could swallow the appetite> → <spiked: what we found | decided: the answer>
+- <Unknown that could blow up the build> → <spiked: what we found | decided: the answer>
 - No go: <what this work deliberately leaves out>
 - Passed over: <a solution not chosen> → <why, in a sentence>

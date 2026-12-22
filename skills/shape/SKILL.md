@@ -27,8 +27,8 @@ boundaries of what we're doing and not doing are explicit, and the builder can s
 confidence.
 
 For agent threads, the time budget is turns, tokens, and minutes rather than weeks. A
-thread with no appetite keeps taking on each new request until it has run several times
-past its estimate. As Singer puts it in
+thread with no settled outcome keeps taking on each new request until it has run several
+times past its estimate. As Singer puts it in
 [The cost of not shaping](https://www.ryansinger.co/the-cost-of-not-shaping/), "that time
 isn't free."
 
@@ -93,7 +93,7 @@ unpinned a file, leave it off.
 The format follows this
 [project plan template](https://danielbachhuber.com/second-brain/project-plan-template/),
 with one section added after the Solution Description: Success Criteria. It has these seven
-sections and nothing else. The appetite goes in the thread goal, not here:
+sections and nothing else. The estimate goes in the thread goal, not here:
 
 1. **Problem Statement:** 250 words at most, in three or four paragraphs of no more than
    four sentences each, defining the problem at a high level. Open with one plain sentence
@@ -194,7 +194,7 @@ experiments, exists to reach the solution and is thrown away once it has:
 The document describes the shape as it stands now. When a revision changes it, rewrite the
 paragraph or bullet in place. Don't add 🟡 markers, dated notes, struck-through sections, or
 a history of earlier rounds. If a section won't fit its limit, the shape is too big for the
-appetite or the paragraphs are carrying detail that belongs in the build: cut, don't grow
+outcome or the paragraphs are carrying detail that belongs in the build: cut, don't grow
 the section.
 
 Each pass of text you write into the folder, whether a new or rewritten section of
@@ -231,7 +231,7 @@ Shaping sets the thread goal (`bb tokenomics goal`):
 |------------------|-------------|
 | Outcome | The goal text, in one sentence |
 | Success criteria | Checked one by one before closing the goal: `met` when all hold, `partly` when some do |
-| Appetite | The estimate: `--turns`, `--tokens`, `--minutes` |
+| Your estimate | `--turns`, `--tokens`, `--minutes`, which you record yourself and don't ask the user to approve |
 | Milestones | One "Done is" entry each, in milestone order, written as an end state |
 | No-gos | The `--reason` on the refine, so the goal's history records what was cut |
 | "Not worth it now" | The goal closed as `not` |
@@ -282,7 +282,7 @@ instead of a six-week project.
 Ask the user only what you can't answer from the source, the code, or the thread's history.
 One or two questions, asked together.
 
-## 3. Set the outcome, success criteria, and appetite
+## 3. Set the outcome and success criteria
 
 The **outcome** is what is different when the problem is solved, without naming a
 solution. It has to fit in one sentence, because it becomes the goal text. If the outcome
@@ -309,19 +309,6 @@ criterion. Reject activity, such as "investigate archiving," and wishes nobody c
 check, such as "archiving feels safer." Two to five is enough; more usually means some
 describe a solution's features.
 
-The **appetite** is how much the outcome is worth spending, chosen before anyone designs a
-solution. It is not an estimate. Shape Up: "Estimates start with a design and end with a
-number. Appetites start with a number and end with a design." Propose one and let the user
-change it; choosing it is their call.
-
-- **Small batch:** a few turns, one sitting. Most fixes, single-screen changes, and skill
-  edits.
-- **Big batch:** a dozen or so turns, maybe across days. New features with a design round.
-- **Bigger than that:** split the problem, or pick a smaller first outcome.
-
-Give the appetite in turns, tokens, and minutes. `bb tokenomics goal set` prints what past
-threads that started the same way used.
-
 If the problem and outcome could lead someone to the wrong kind of solution, add two short
 lists: **Less about** (what this is not trying to solve, and the obvious-but-wrong
 direction) and **More about** (what kind of solution fits). Skip them when nobody would
@@ -330,29 +317,33 @@ head the wrong way.
 ### Checkpoint: is it worth it?
 
 Write the Problem Statement and Success Criteria in the document, leaving the Solution
-Description between them as a placeholder. Post them in chat with the outcome, the
-appetite, and the "not now" list. The outcome stays out of the document until step 7,
-where it finishes the Solution Description's opening sentence. Then ask above the composer with
-an Impromptu UI inline question: shape it, change the appetite, narrow further, or drop
-it. "Not worth it now" is a good outcome, not a failure: close the goal with
-`bb tokenomics goal close not --note "<why>"` and stop.
+Description between them as a placeholder. Post them in chat with the outcome and the
+"not now" list. The outcome stays out of the document until step 7, where it finishes the
+Solution Description's opening sentence. Then ask above the composer with an Impromptu UI
+inline question: shape it, narrow further, or drop it. "Not worth it now" is a good
+outcome, not a failure: close the goal with `bb tokenomics goal close not --note "<why>"`
+and stop.
+
+Don't propose a size or budget for the work, and don't ask the user to agree to one. The
+goal's estimate is yours to record, from what `bb tokenomics goal set` prints about past
+threads that started the same way; it stays out of the card and the chat post.
 
 Once the user agrees, record the goal. Most threads already have one from their first
 response, so replace it with `refine`:
 
 ```bash
 bb tokenomics goal refine "<outcome in one sentence>" \
-  --stage "Problem and appetite agreed" --stage "Shaped" \
+  --stage "Problem agreed" --stage "Shaped" \
   --stage "<end state of the work>" --stage "<entry that ends the thread>" \
   --turns 4-10 --tokens 5M-20M --minutes 30-90 \
-  --reached 1 --reason "Problem: <a few words>, appetite <small|big> batch"
+  --reached 1 --reason "Problem: <a few words>"
 ```
 
 Use `goal set ... --by agent` instead when the thread has no goal yet. The middle entries
 are placeholders that step 7 replaces. When the user will review what gets made, the last
 entry is their acceptance, such as "Refined on your feedback."
 
-**Small batch with an obvious fix:** write the real end states now, leave out "Shaped",
+**An obvious, small fix:** write the real end states now, leave out "Shaped",
 write the document with a paragraph or two in Problem Statement and Solution Description
 and two or three success criteria, and go to `work-on`. Steps 4 to 6 can be a sentence
 each, with no checkpoints between them.
@@ -390,9 +381,14 @@ How to ask depends on the checkpoint:
 - **Approving a step,** such as the Solution Description in step 5: an Impromptu UI
   inline question.
 
-When the answer to a checkpoint is obvious, such as only one solution fits the appetite,
-say so and fold it into the next checkpoint's question instead of stopping twice. Each
-answer goes into `source.md` like any other.
+When the answer to a checkpoint is obvious, such as only one solution meets the success
+criteria, say so and fold it into the next checkpoint's question instead of stopping twice.
+Each answer goes into `source.md` like any other.
+
+When the user skips a checkpoint question and moves on, such as going straight to
+solutions without answering, take the move as the answer. Don't fold the skipped question
+into later cards or approval questions. Bring it back only if the next step can't go ahead
+without the answer, and then ask it on its own.
 
 ## 4. Sketch solutions
 
@@ -430,15 +426,16 @@ and what's missing.
 title that says what it does, such as "B: Warn on archive instead of new permissions," and
 one paragraph of prose: what the person does with it, the main pieces, and how they
 connect. Follow each with a sentence or two on the success criteria and the cases from the
-first pass: which it meets, and where it falls short or strains the appetite. Recommend
-one, comparing cost against the appetite rather than against perfection. The best
+first pass: which it meets, where it falls short, and what it would cost to build.
+Recommend one, weighing that cost against the outcome and the goal's estimate rather than
+against perfection. The best
 solution is often the one that does less. Put the solutions in a cards view, one card
 each, with the recommendation as a badge, and ask the user to pick one, combine them, or
 go back to the list.
 
 **When comparing solutions teaches you something about the problem,** go back. A solution
 that meets every criterion but still feels wrong means a criterion is missing. A criterion
-no solution can meet within the appetite may mean the problem is stated too broadly.
+no solution can meet at a reasonable cost may mean the problem is stated too broadly.
 Rewrite the Problem Statement or Success Criteria in the document, then compare again.
 
 ## 5. Describe the chosen solution
@@ -458,7 +455,7 @@ ask the user to approve the direction before going on.
 
 ## 6. Deal with rabbit holes, then set no-gos, milestones, and people
 
-A rabbit hole is an unknown that could swallow the appetite: an unclear mechanism, an edge
+A rabbit hole is an unknown that could blow up the build: an unclear mechanism, an edge
 case nobody has decided, a dependency on code nobody has read.
 
 Work through the Solution Description one piece at a time, starting with the riskiest.
@@ -479,7 +476,7 @@ For each rabbit hole, pick one way out before building starts:
 
 Every piece should end this step with a known way to work: no "what but not how" left.
 
-- **No-gos:** what the work deliberately leaves out to fit the appetite. Requests that
+- **No-gos:** what the work deliberately leaves out to keep it to the outcome. Requests that
   arrive during the build and match a no-go get pointed back to this list.
 - **Milestones:** write milestones as stages of the work in the order they happen, not as
   acceptance criteria for the finished product. The first is usually a rough proof of
@@ -489,7 +486,7 @@ Every piece should end this step with a known way to work: no "what but not how"
   the archive dialog lists active members for one project", and follow it with one
   sentence on what is true when it's done. That sentence becomes the "Done is" entry. Mark
   nice-to-have passes with `~` and put them last; they are the first to go. Keep to five
-  or fewer. More than that means the shape is too big for the appetite.
+  or fewer. More than that means the shape is too big for one outcome.
 - **People:** say who owns each milestone and each open question. When you don't know who
   should decide something, that is itself an open question.
 
@@ -513,18 +510,19 @@ different shape, change what's cut, or rethink the problem.
 
 Once the user approves, push the shaping branch with `git push -u origin shape/<slug>`
 from its worktree. Then rewrite the goal's list from the milestones, in order. Keep the
-goal text and leave the estimate flags out, so the appetite stays as agreed:
+goal text and leave the estimate flags out, so the estimate stays as recorded:
 
 ```bash
 bb tokenomics goal refine \
-  --stage "Problem and appetite agreed" --stage "Shaped" \
+  --stage "Problem agreed" --stage "Shaped" \
   --stage "<milestone 1 as an end state>" --stage "<milestone 2 as an end state>" \
   --stage "<entry that ends the thread>" \
   --reached 2 --reason "Shaped as <shape title>. No-gos: <cut items>"
 ```
 
-If the chosen shape can't fit the appetite even after cutting, don't stretch the estimate
-here. Go back to step 3 and ask the user for a bigger appetite or a smaller outcome.
+If the chosen shape still runs well past the goal's estimate even after cutting, don't
+stretch the estimate quietly here. Go back to step 3 and narrow the outcome, or tell the
+user the estimate would need to grow and let them decide.
 
 Then:
 
@@ -550,16 +548,17 @@ Then:
   3. Offer three choices, each of which changes the goal:
      - **Ship what is done and cut the rest:** `goal entry drop N` for the cut entries,
        then finish and close the goal as `met` or `partly`.
-     - **Set a new appetite for the remaining work:** `goal estimate` with the new numbers,
+     - **Raise the estimate for the remaining work:** `goal estimate` with the new numbers,
        or `goal refine` if the outcome changed too, with a `--reason` that says what grew.
      - **Split the new problem into its own thread,** shaped on its own.
 
-  Extending the appetite is the user's decision, made out loud. Don't keep working past it
+  Raising the estimate is the user's decision, made out loud. Don't keep working past it
   by default.
 
 ## What shaping doesn't do
 
 - It doesn't produce mockups, task lists, or code. Details that don't change the shape are
   left to the build.
-- It doesn't estimate. The appetite is fixed; the scope bends to fit it.
+- It doesn't ask the user to size the work. The scope bends to fit the outcome and the
+  goal's estimate.
 - It doesn't plan the problems it set aside.
