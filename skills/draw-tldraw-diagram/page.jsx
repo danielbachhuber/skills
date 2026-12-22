@@ -46,6 +46,7 @@ function buildFromSpec(editor, spec) {
 		const type = s.type ?? 'geo'
 		const base = { id: idFor(s.id), type, x: s.x ?? 0, y: s.y ?? 0, rotation: s.rotation ?? 0 }
 		if (s.overlapOk) base.meta = { overlapOk: true }
+		if (s.opacity !== undefined) base.opacity = s.opacity
 		if (s.parent) base.parentId = idFor(s.parent)
 		const style = { ...pick(d, STYLE_KEYS), ...pick(s, STYLE_KEYS) }
 		let props
@@ -185,7 +186,7 @@ async function onWhite(blob) {
 	return canvas.convertToBlob({ type: 'image/png' })
 }
 
-window.renderDiagram = async ({ spec, tldr, scale = 1, pixelRatio = 2, background = true, padding = 32 }) => {
+window.renderDiagram = async ({ spec, tldr, scale = 1, pixelRatio = 2, background = true, padding = 32, svg = false }) => {
 	const editor = await editorReady
 	if (tldr) {
 		const parsed = parseTldrawJsonFile({ json: tldr, schema: editor.store.schema })
@@ -212,7 +213,14 @@ window.renderDiagram = async ({ spec, tldr, scale = 1, pixelRatio = 2, backgroun
 	const buf = new Uint8Array(await blob.arrayBuffer())
 	let bin = ''
 	for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+	// An SVG stays sharp at any zoom, for a page that pans and zooms the drawing.
+	let svgText
+	if (svg) {
+		const result = await editor.getSvgString(ids, { scale, background: false, padding, darkMode: false })
+		svgText = result?.svg
+	}
 	return {
+		svg: svgText,
 		png: btoa(bin),
 		width,
 		height,

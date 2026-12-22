@@ -17,7 +17,9 @@
 //   ]
 // }
 //
-// `col` and `row` place each box on a grid. An element's `status` marks a
+// `col` and `row` place each box on a grid; "layout": "columns" stacks each
+// column instead. A `to` naming no place draws a dashed stub, named by `toName`.
+// An element's `status` marks a
 // change from today: "new" (green), "moved" (blue), or "dropped" (red, struck).
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -54,22 +56,44 @@ if (bb.subtitle) {
 }
 top += bb.topGap ?? 30 // room for an arrow bent up over the top row
 
-// Row heights follow the tallest place in each row.
+// A destination that isn't a place in the file gets a stub box: a dashed
+// place with only its name, in the next column, so one screen's breadboard
+// doesn't need every other screen written out.
+for (const p of [...bb.places]) {
+	for (const e of p.elements) {
+		if (e.to && !bb.places.some((q) => q.id === e.to)) {
+			bb.places.push({ id: e.to, name: e.toName ?? e.to, elements: [], col: (p.col ?? 0) + 1, row: p.row ?? 0, stub: true })
+		}
+	}
+}
+
+// By default places sit in rows, each as tall as its tallest place. With
+// "layout": "columns", each column stacks its places top to bottom instead,
+// so destinations sit beside the screen that leads to them.
 const destName = (e) => (e.to ? bb.places.find((q) => q.id === e.to)?.name ?? e.to : '')
 const linesOf = (e) => Math.ceil(((e.text.length + 2 + (e.to ? destName(e).length + 4 : 0)) * 8.8) / (BW - 28))
-const heightOf = (p) => 56 + p.elements.reduce((n, e) => n + linesOf(e), 0) * LINE + 16
+const nameH = (p) => 40 * Math.ceil((p.name.length * 15) / (BW - 28))
+const heightOf = (p) => 16 + nameH(p) + p.elements.reduce((n, e) => n + linesOf(e), 0) * LINE + 16
 const rowH = {}
 for (const p of bb.places) rowH[p.row ?? 0] = Math.max(rowH[p.row ?? 0] ?? 0, heightOf(p))
 const rowY = (r) => top + Object.keys(rowH).filter((k) => k < r).reduce((sum, k) => sum + rowH[k] + 120, 0)
+const stackY = new Map()
+const placeY = (p) => {
+	if (bb.layout !== 'columns') return rowY(p.row ?? 0)
+	const col = p.col ?? 0
+	const y = stackY.get(col) ?? top
+	stackY.set(col, y + heightOf(p) + (bb.stackGap ?? 60))
+	return y
+}
 
 const links = []
 for (const p of bb.places) {
 	const x = (p.col ?? 0) * COL
-	const y = rowY(p.row ?? 0)
-	add({ id: p.id, x, y, w: BW, h: heightOf(p), fill: 'none', color: 'black', overlapOk: true })
-	add({ id: `${p.id}-name`, type: 'text', x: x + 14, y: y + 10, text: p.name, size: 'm', overlapOk: true })
-	add({ id: `${p.id}-rule`, type: 'line', x: x + 14, y: y + 50, points: [[0, 0], [BW - 28, 0]], color: 'black', overlapOk: true })
-	let ey = y + 58 - LINE
+	const y = placeY(p)
+	add({ id: p.id, x, y, w: BW, h: heightOf(p), fill: 'none', color: p.stub ? 'grey' : 'black', dash: p.stub ? 'dashed' : 'draw', overlapOk: true })
+	add({ id: `${p.id}-name`, type: 'text', x: x + 14, y: y + 10, w: BW - 28, text: p.name, size: 'm', overlapOk: true })
+	add({ id: `${p.id}-rule`, type: 'line', x: x + 14, y: y + 10 + nameH(p), points: [[0, 0], [BW - 28, 0]], color: 'black', overlapOk: true })
+	let ey = y + 18 + nameH(p) - LINE
 	let prevLines = 1
 	p.elements.forEach((e, i) => {
 		ey += prevLines * LINE
@@ -78,7 +102,6 @@ for (const p of bb.places) {
 		const mark = e.status === 'dropped' ? '✕ ' : e.status === 'new' ? '+ ' : ''
 		add({ id, type: 'text', x: x + 14, y: ey, w: BW - 28, text: mark + e.text + (e.to ? `  → ${bb.places.find((q) => q.id === e.to)?.name ?? e.to}` : ''), size: 's', font: 'sans', color: COLORS[e.status] ?? 'black', overlapOk: true })
 		if (e.to) {
-			if (!bb.places.some((q) => q.id === e.to)) throw new Error(`"${e.text}" on ${p.name} leads to unknown place "${e.to}"`)
 			if (e.status !== 'dropped') links.push({ from: p.id, to: e.to, label: e.label ?? e.text, status: e.status })
 		}
 	})

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><title-text></title>
+<style>
+  html, body { margin: 0; height: 100%; font: 14px/1.4 -apple-system, system-ui, sans-serif; background: #f4f4f2; }
+  header { position: fixed; inset: 0 0 auto 0; z-index: 1; display: flex; gap: 12px; align-items: center; padding: 8px 12px; background: #fff; border-bottom: 1px solid #ddd; }
+  header h1 { font-size: 14px; margin: 0 auto 0 0; }
+  header a, header button { font: inherit; color: #333; }
+  header button { border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+  #stage { position: fixed; inset: 41px 0 0 0; overflow: hidden; cursor: grab; touch-action: none; }
+  #stage.dragging { cursor: grabbing; }
+  #canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+</style>
+</head>
+<body>
+<header>
+  <h1><title-text></h1>
+  <button id="out">−</button>
+  <button id="in">+</button>
+  <button id="fit">Fit</button>
+  <button id="actual">100%</button>
+  <a href="<name>.png">PNG</a>
+  <a href="<name>.tldr" download>.tldr</a>
+  <a href="https://www.tldraw.com" title="Open tldraw.com, then File › Open, and pick the .tldr">Edit in tldraw</a>
+</header>
+<div id="stage"><img id="canvas" src="<name>.svg" alt="<title-text>" draggable="false"></div>
+<script>
+  // Drag or scroll to pan; pinch, ⌘-scroll, or the buttons to zoom around the pointer.
+  const stage = document.getElementById('stage')
+  const img = document.getElementById('canvas')
+  let scale = 1, x = 0, y = 0
+  const apply = () => { img.style.transform = `translate(${x}px, ${y}px) scale(${scale})` }
+  const fit = () => {
+    const w = img.naturalWidth, h = img.naturalHeight
+    scale = Math.min(stage.clientWidth / w, stage.clientHeight / h) * 0.96
+    x = (stage.clientWidth - w * scale) / 2
+    y = (stage.clientHeight - h * scale) / 2
+    apply()
+  }
+  const zoomAt = (factor, cx, cy) => {
+    const next = Math.min(8, Math.max(0.05, scale * factor))
+    x = cx - (cx - x) * (next / scale)
+    y = cy - (cy - y) * (next / scale)
+    scale = next
+    apply()
+  }
+  img.addEventListener('load', fit)
+  if (img.complete) fit()
+  document.getElementById('fit').onclick = fit
+  document.getElementById('in').onclick = () => zoomAt(1.25, stage.clientWidth / 2, stage.clientHeight / 2)
+  document.getElementById('out').onclick = () => zoomAt(0.8, stage.clientWidth / 2, stage.clientHeight / 2)
+  document.getElementById('actual').onclick = () => zoomAt(1 / scale, stage.clientWidth / 2, stage.clientHeight / 2)
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault()
+    const r = stage.getBoundingClientRect()
+    // A trackpad pinch arrives as a wheel event with ctrlKey; ⌘ or Ctrl with a mouse wheel zooms too.
+    if (e.ctrlKey || e.metaKey) {
+      zoomAt(Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top)
+    } else {
+      x -= e.deltaX; y -= e.deltaY; apply()
+    }
+  }, { passive: false })
+  let drag = null
+  stage.addEventListener('pointerdown', (e) => { drag = { px: e.clientX, py: e.clientY, x, y }; stage.setPointerCapture(e.pointerId); stage.classList.add('dragging') })
+  stage.addEventListener('pointermove', (e) => { if (!drag) return; x = drag.x + e.clientX - drag.px; y = drag.y + e.clientY - drag.py; apply() })
+  stage.addEventListener('pointerup', () => { drag = null; stage.classList.remove('dragging') })
+  window.addEventListener('resize', fit)
+</script>
+</body>
+</html>

@@ -18,7 +18,7 @@ node ~/.claude/skills/draw-tldraw-diagram/render.mjs <dir>/<name>.tldr --out <di
 Run it with the sandbox disabled: tldraw loads its fonts from its CDN, and the first
 run installs tldraw and Playwright into this folder. It uses Google Chrome. Options:
 `--transparent` (default is a white background), `--tldr <path>` (default is next to
-the PNG), `--pixel-ratio` (default 2), `--padding` (default 32).
+the PNG), `--svg` (also write an SVG beside the PNG, which stays sharp when zoomed), `--pixel-ratio` (default 2), `--padding` (default 32).
 
 ## The spec
 
@@ -37,7 +37,11 @@ the PNG), `--pixel-ratio` (default 2), `--padding` (default 32).
 - `type: "line"` takes `points`, `[x, y]` pairs relative to its `x`/`y`, for axes,
   gridlines, and data lines in a hand-drawn chart. `dash: "draw"` smooths the corners;
   `solid` keeps them sharp. Map data to coordinates in a script rather than by hand.
-- Shapes are `geo` unless `type` is `text`, `note`, `line`, or `frame`. `geo` takes `geo`
+- `type: "image"` places a PNG or JPEG, such as a screenshot: `src` is its path,
+  relative to the spec, and `w` or `h` sizes it, keeping its aspect. `crop`
+  (`{"x", "y", "w", "h"}` in the image's pixels) shows part of it, and `alt` describes
+  it. The image is embedded in the `.tldr`, so the file opens anywhere.
+- Shapes are `geo` unless `type` is `text`, `note`, `line`, `image`, or `frame`. `geo` takes `geo`
   (`rectangle`, `ellipse`, `diamond`, `cloud`, `oval`, `hexagon`, `x-box`, `check-box`, ...).
   A `note` is a sticky note fixed at about 200×200 that ignores `w` and `h`; use a
   `geo` box when you need a smaller callout.
@@ -49,7 +53,7 @@ the PNG), `--pixel-ratio` (default 2), `--padding` (default 32).
   `violet`, `light-violet`, `red`, `light-red`, `orange`, `yellow`, `green`,
   `light-green`, `white`), `fill` (`none`, `semi`, `solid`, `pattern`), `dash`
   (`draw`, `solid`, `dashed`, `dotted`), `size` (`s`, `m`, `l`, `xl`), `font` (`draw`,
-  `sans`, `serif`, `mono`). Also `rotation` (radians), `parent` (a frame id; then `x`/`y`
+  `sans`, `serif`, `mono`). Also `opacity` (0 to 1), `rotation` (radians), `parent` (a frame id; then `x`/`y`
   are relative to the frame), and `props` for raw tldraw props.
 - Mark shapes that overlap on purpose, such as a pile of cards, with `"overlapOk": true`.
 - Later shapes draw on top of earlier ones.

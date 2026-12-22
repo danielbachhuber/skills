@@ -9,6 +9,7 @@
 //   --pixel-ratio <n>    Device pixels per CSS pixel (default: 2)
 //   --scale <n>          Scale the drawing before export (default: 1)
 //   --padding <n>        Space around the drawing in CSS pixels (default: 32)
+//   --svg                Also write an SVG next to the PNG, sharp at any zoom
 //
 // Needs network access (tldraw loads its fonts from its CDN) and Google Chrome.
 import { execFileSync } from 'node:child_process'
@@ -30,6 +31,7 @@ function parseArgs(argv) {
 		else if (a === '--pixel-ratio') opts.pixelRatio = Number(argv[++i])
 		else if (a === '--scale') opts.scale = Number(argv[++i])
 		else if (a === '--padding') opts.padding = Number(argv[++i])
+		else if (a === '--svg') opts.svg = true
 		else if (a === '-h' || a === '--help') opts.help = true
 		else rest.push(a)
 	}
@@ -112,7 +114,7 @@ function resolveImages(spec, specDir) {
 
 const opts = parseArgs(process.argv.slice(2))
 if (opts.help || !opts.input || !opts.out) {
-	console.error(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 14).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))
+	console.error(readFileSync(fileURLToPath(import.meta.url), 'utf8').split("\n").slice(1, 15).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))
 	process.exit(opts.help ? 0 : 1)
 }
 
@@ -125,6 +127,7 @@ const payload = {
 	pixelRatio: opts.pixelRatio,
 	background: opts.background,
 	padding: opts.padding,
+	svg: !!opts.svg,
 	...(inputPath.endsWith('.tldr') ? { tldr: inputText } : { spec: resolveImages(JSON.parse(inputText), dirname(inputPath)) }),
 }
 
@@ -146,6 +149,11 @@ try {
 	mkdirSync(dirname(outTldr), { recursive: true })
 	writeFileSync(outPng, Buffer.from(result.png, 'base64'))
 	writeFileSync(outTldr, result.tldr)
+	if (result.svg) {
+		const outSvg = outPng.replace(/\.png$/i, '') + '.svg'
+		writeFileSync(outSvg, result.svg)
+		console.log(`SVG:  ${outSvg}`)
+	}
 	console.log(`PNG:  ${outPng} (${Math.round(result.width * opts.pixelRatio)}×${Math.round(result.height * opts.pixelRatio)} px; ${Math.round(result.width)}×${Math.round(result.height)} at 1×)`)
 	console.log(`tldr: ${outTldr}`)
 	const fontFailures = pageErrors.filter((e) => /font|woff/i.test(e))

@@ -44,8 +44,8 @@ and high-fidelity work starts in `iterate-design` (step 8), never before.
 
 ## 1. Name the job, the step, and the modes
 
-Before showing anything, write this down for the user to correct. Propose an answer for each
-line instead of asking open questions:
+Before drawing any option, write this down for the user to correct. Propose an answer for
+each line instead of asking open questions:
 
 ```
 Asked:      <what the user said, quoted, and where>
@@ -85,12 +85,17 @@ a jobs doc or each feature doc's opening paragraph, and use its words. When the 
 step, or its modes aren't written anywhere, propose where to write them once the user
 settles them (see Open questions).
 
+**When the step isn't known yet,** such as a review with findings spread across a whole flow,
+draw today's canvas of the whole flow first (step 2), with every finding on it, and ask which
+step to settle first. Then write this framing for that step.
+
 Ask what can't be inferred as one numbered round, with a recommended answer for each, as
 `grill-me` does. Don't move on until every line is settled.
 
 ## 2. Show today's step from live data
 
-Draw how the step goes today on its own canvas, before any option. It shows:
+Draw how the step goes today on a canvas, before any option. Until there are options, the
+canvas is today's rows alone, shown as one image. It shows:
 
 - **A screenshot of each state the step can be in.** Take them from the project's stories
   or its screenshot script, at a phone width, one per state. A state with no story gets a
@@ -99,15 +104,20 @@ Draw how the step goes today on its own canvas, before any option. It shows:
   meets them, one row (lane) per mode or handoff.
 - **What people actually do,** from the product's analytics: visits to each screen, the
   events the step sends, and how often each path is taken. Give the date range and the
-  counts. A count that's tiny is a finding, such as "315 visits to Recipes, 3 typed
-  searches", and changes which mode matters most. Don't name people.
+  counts. A count that's tiny is a finding, such as "300 visits to Recipes, 4 typed
+  searches", and changes which mode matters most. Don't name people. When the events can't
+  tell the steps apart, such as several steps sharing one page address, say so on the
+  canvas, count what they can tell apart, and add a finding that names the event or
+  property that would split them. Don't estimate the split.
 - **What an agent can do there,** from the project's list of agent or MCP tools, such as a
-  feature doc's tools section. Note where the agent can do something the screen can't, or
-  the other way around.
+  feature doc's tools section, as its own lane: one tool box per stage of the job, in the
+  column of the screen that does the same job. Note where the agent can do something the
+  screen can't, or the other way around.
 - **The same job on other screens,** as more lanes on the same canvas, so differences show
   side by side.
 - **Findings as notes** under the screen each is about, with the source: a `file:line`, a
-  count, a quote.
+  count, a quote. A finding about the whole flow, such as a count across every screen, goes
+  in the band across the top.
 
 Then draw a **breadboard** of the places in the flow with tldraw: a box per place, the
 elements it has to include listed inside it, and arrows labelled with the element that leads
@@ -136,7 +146,10 @@ node ~/.claude/skills/iterate-ux/breadboard.mjs <dir>/breadboard-today.json --ou
 ```
 
 - `col` and `row` place each box on a grid. Put places that link to each other next to
-  each other.
+  each other. With `"layout": "columns"`, each column stacks its places instead, which
+  keeps destinations beside one tall screen rather than below it.
+- A `to` that names no place in the file draws a dashed stub box named by `toName`, so a
+  breadboard of one screen doesn't need every other screen written out.
 - Each element that leads somewhere shows its destination inside the box and gets one
   arrow, shared with any other element on the same place that leads to the same place.
 - In an option's breadboard, mark changes from today with `status`: `new`, `moved`, or
@@ -190,11 +203,18 @@ different controls are one option; that difference is for `iterate-design`.
 - Every element on each screen's breadboard is in the option, in the same screen or a new
   place the option names. An option that leaves one out says so on its card, with why.
 
-**One canvas per option,** with the same lanes as today's, so each lane compares straight
-across. Each canvas has a title naming the option's idea, one or two lines on how it works
-and the reference it came from, the lanes of screens and labelled arrows, findings as notes,
-and the counts table. Screens the option leaves as they are today use today's screenshot.
-Changed and new screens are rough sketches: a few labelled rows, no colors beyond picked
+**Options go on today's canvas, below today.** In each lane, today's row stays on top and
+each option gets a row directly below it, step by step in the same columns, so a step and
+its replacement line up. The canvas's title names the round's decision. Each option's row
+has:
+
+- its steps: a step it leaves as today is drawn faded, a changed or added step is outlined
+  and labelled, and a removed step is a dashed red box where it used to be
+- an answer note under each step, saying how it answers the finding above it on today's
+  row
+- its counts, beside the row's name
+
+Changed and added screens are rough sketches: a few labelled rows, no colors beyond picked
 and not picked, no styling.
 
 ### Count taps, typing, and decisions
@@ -212,54 +232,80 @@ today's:
   tap that picks among options, and none before a tap that only confirms or continues.
 
 Counts are relative: they show which option asks less, not how long a real person takes, and
-they miss first-use confusion. The walkthrough in step 5 covers that.
+they miss first-use confusion. The walkthrough in step 6 covers that.
 
 ### The canvas file
 
-[canvas.mjs](canvas.mjs) lays out a canvas from a small JSON file and renders it with
-`draw-tldraw-diagram`, which writes a PNG and a `.tldr` the user can open and mark up in
-tldraw. Run it with the sandbox disabled, since tldraw loads its fonts from its CDN:
+[canvas.mjs](canvas.mjs) lays out a canvas from a JSON file and renders it with
+`draw-tldraw-diagram`. It writes four files side by side: a PNG for the card, an SVG, a
+`.tldr` the user can open and mark up in tldraw, and an HTML page that pans and zooms the
+SVG in a browser, with links to the PNG and the `.tldr`. Run it with the sandbox disabled,
+since tldraw loads its fonts from its CDN:
 
 ```bash
-node ~/.claude/skills/iterate-ux/canvas.mjs <dir>/option-a.json --out <dir>/option-a.png
+node ~/.claude/skills/iterate-ux/canvas.mjs <dir>/search.json --out <dir>/search.png
 ```
 
 ```json
 {
-  "title": "Option A: search looks everywhere",
-  "subtitle": "How it works, in one or two lines, and the reference it came from.",
+  "title": "Decision 1: what a search covers",
+  "subtitle": "The job and the modes, in a line or two.",
+  "band": ["Analytics, last 30 days: 300 visits to Recipes, 4 typed searches."],
   "lanes": [
     {
       "title": "Browse, then search",
-      "counts": "Large library: 2 taps · 5 typed · 1 decision",
-      "steps": [
-        { "id": "a1", "caption": "Browsing, Protein tab (today)", "image": "../shots/protein-tab.png" },
-        { "id": "a2", "tap": "type\n\"curry\"", "caption": "Your place first",
-          "sketch": ["# Recipes", "~ In Chicken", "- Chicken curry", "~ Everywhere else", "- Thai green curry", "> Dinners", "[curry  ×]"] }
+      "today": {
+        "counts": "2–4 taps · 5 typed · 1–3 decisions",
+        "steps": [
+          { "id": "t1", "caption": "Browsing, Protein tab", "image": "../shots/protein-tab.png" },
+          { "id": "t2", "tap": "type a\nsearch", "caption": "Chips are meal kinds", "image": "../shots/search.png" },
+          { "id": "t3", "tap": "tap\nDinners", "caption": "Narrowed to Dinners", "image": "../shots/dinners.png" }
+        ]
+      },
+      "options": [
+        {
+          "name": "A. Your place first",
+          "counts": "2 taps · 5 typed · 1 decision",
+          "steps": [
+            { "same": "t1" },
+            { "id": "a2", "change": "changed", "tap": "type\n\"curry\"", "caption": "Everywhere, Chicken first",
+              "sketch": ["# Recipes", "~ In Chicken", "- Chicken curry", "~ Everywhere else", "- Thai green curry", "[curry  ×]"] },
+            { "id": "a3", "change": "removed", "what": "narrowing to a chip" }
+          ]
+        }
       ]
+    },
+    {
+      "title": "The same step through an agent",
+      "today": { "steps": [{ "id": "g1", "col": 1, "tool": { "name": "recipes_search(query)", "text": "Title words only." } }] }
     }
   ],
-  "notes": [{ "at": "a2", "text": "Handoff: where you were only sets the order." }],
-  "counts": {
-    "title": "Taps · typing · decisions",
-    "columns": ["Today", "This option"],
-    "rows": [["Large library (747): find a curry filed under Dinners", "2–4 taps · 5 typed · 1–3 decisions", "2 taps · 5 typed · 1 decision"]]
-  }
+  "notes": [{ "at": "t3", "text": "A chip narrows the search, so a curry filed under Soup drops out." }],
+  "answers": [{ "at": "a3", "text": "Answers t3: nothing narrows a search, so nothing drops out." }],
+  "counts": { "title": "Taps · typing · decisions", "columns": ["Today", "A"], "rows": [["Large library: find a curry filed under Dinners", "2–4 · 5 · 1–3", "2 · 5 · 1"]] }
 }
 ```
 
-- `image` is a screenshot, relative to the JSON file; `crop` (`{x, y, w, h}` in the image's
-  pixels) shows part of it. `sketch` is a list of rows: `# heading`, `[a field]`,
-  `(chip) (picked chip*)`, `tab | picked tab* | tab`, `= a button`, `■ a dark band`,
-  `~ a section heading`, `- a list row`, `> grey small text`.
+- A step is an `image` (a screenshot, relative to the JSON file, with an optional `crop`
+  of `{x, y, w, h}` in the image's pixels), a `sketch`, or a `tool` (an agent's tool call,
+  `{name, text}`).
+- `sketch` is a list of rows: `# heading`, `[a field]`, `(chip) (picked chip*)`,
+  `tab | picked tab* | tab`, `= a button`, `■ a dark band`, `~ a section heading`,
+  `- a list row`, `> grey small text`.
 - `tap` labels the arrow into that step from the one before it. Use `\n` to keep the label
   narrow.
+- `col` puts a step in a column other than its place in the list, to line it up under
+  today's step that does the same job.
+- In an option, `"same": "<today's step id>"` repeats today's step, faded. `change` is
+  `changed`, `added`, or `removed`; a removed step takes `what` and no picture.
+- `notes` and `answers` attach to a step by `at`. Several on one step stack under it.
+  `band` holds findings about the whole flow.
 - `screen` (`{w, h}`, default 200×400) and `gap` (default 170) change the layout.
 
 Fix every line the renderer prints under "Layout problems", then look at the PNG, following
-`draw-tldraw-diagram`'s steps. Keep each canvas under about 1,800 units wide, so it reads in a
-card: one option per canvas, and only the steps that change. When the user edits a `.tldr`,
-render from it, not from the JSON.
+`draw-tldraw-diagram`'s steps. A canvas of a whole flow can run well past 2,000 units wide or
+tall: the card shows the PNG, and the HTML page is for reading it closely. When the user
+edits a `.tldr`, render from it, not from the JSON.
 
 ## 6. Evaluate before showing
 
@@ -284,26 +330,29 @@ option's, each option's counts, and the counting rules from step 5. Ask it to ch
 
 ## 7. Show the round
 
-Above the composer with Impromptu UI: one card per option, today's first. The option's
-canvas is the card's image, and holds only the canvas. The card's summary opens with the
-option's breadboard, in this order:
+Above the composer with Impromptu UI: one card for the round, since the options are already
+side by side on the canvas, with an item per option for the user to pick and comment on.
+Before any options exist, today's canvas is a single image, not a before and after pair.
+
+Each option's item shows its breadboard and then the canvas as two variations, since a card
+shows a picture only as a variation, not from a Markdown image in its summary. Its summary
+says, in order:
 
 ```markdown
-![Option A breadboard](/absolute/path/option-a-breadboard.png)
-
-[option-a-breadboard.tldr](/absolute/path/option-a-breadboard.tldr)
+[option-a-breadboard.tldr](/absolute/path/option-a-breadboard.tldr) · [canvas, zoomable](/absolute/path/search.html)
 
 <how it works, in one or two sentences, and the recommendation>
 
 Checked against the breadboard: <every element kept, or which ones it adds, moves, or drops, and why>
 ```
 
-Then the counts against today, what it gives up, and what the evaluation found. Embed the
-breadboard as an image by its absolute path; a link alone makes the user open a file to see
-it. Recommend one option, in terms of the modes and Working. Pin each canvas's and each
-breadboard's `.tldr` with `bb impromptu-ui pin`, so the user can open and mark it up in
-tldraw. When they do, read their marks from the `.tldr` and answer them on the canvas
-or breadboard, re-rendering from the `.tldr` rather than the JSON.
+Then the counts against today, what it gives up, and what the evaluation found. Recommend
+one option, in terms of the modes and Working. Pin each canvas's HTML page, and each
+canvas's and breadboard's `.tldr`, with `bb impromptu-ui pin`, so the user can open the
+canvas in a browser and mark the files up in tldraw. tldraw.com has no link that opens a
+local file: say to open tldraw.com and use File › Open. When the user marks a file up, read
+their marks from the `.tldr` and answer them on the canvas or breadboard, re-rendering from
+the `.tldr` rather than the JSON.
 
 When the user picks one, record it in the Decided list and take the next open decision, as
 rounds.md says.
@@ -313,7 +362,8 @@ round usually means a mode or a handoff is missing or wrongly defined, or the ho
 split in a place the canvas didn't show.
 
 **When every decision is closed,** show the breadboard for each state of each screen, one
-card per state with its breadboard at the top, and ask the user to approve them. Their
+item per state with its breadboard as the first variation, and ask the user to approve
+them. Their
 approval settles the flow.
 
 ## 8. Hand the settled flow to iterate-design
@@ -328,7 +378,7 @@ Handoffs:   <each, with what carries over>
 Breadboard: <path to the settled option's breadboard PNG and .tldr>
 States:     <every state each screen needs, such as empty, searching with no match, at a store>
 Counts:     <the settled option's table against today>
-Canvas:     <path to the settled option's PNG and .tldr>
+Canvas:     <path to the canvas's PNG, .tldr, and HTML page>
 Left to visual design: <what the flow doesn't decide, such as the control's form>
 ```
 
@@ -352,6 +402,7 @@ step 1.
 | Options that differ only in the control | That's one option. Vary steps, handoffs, and where a step happens |
 | Styled mockups on the canvas | Rough sketches for anything new; real screenshots only for what exists today |
 | Findings in a list under the canvas | Each finding is a note beside the screen it's about |
+| Each option on its own canvas | Put each option in a row below today's, aligned step by step, so a step and its replacement line up |
 | High-fidelity options before the breadboards are approved | Stay on rough sketches and breadboards until the user approves them |
 | A redrawn screen quietly loses a button | Keep a breadboard per screen; each option keeps every element or says it drops it |
 | Counts with no household | Count per kind of household; an option can help a large library and do nothing for a small one |
