@@ -203,6 +203,16 @@ Build, then check the page in desktop, narrow, and dark layouts as in step 7 of
 [show-me](../show-me/SKILL.md). Copy it to `$BB_THREAD_STORAGE/change-overview/<name>.html`
 and show it inline from thread storage, as in step 8.
 
+When `bb impromptu-ui` is available, pin the full-size page right after you first show it,
+so the user can open it from any turn while you keep changing it:
+
+```bash
+bb impromptu-ui pin <absolute path to the built overview.html> --title "Overview: <name>"
+```
+
+Pin it once per thread: `bb impromptu-ui pins` shows what is already pinned. After a
+rebuild, copy the page to thread storage again, but do not pin it again.
+
 ## 5. Keep it in the repo, when asked
 
 When the user wants the page kept up to date, such as on a draft PR that is never merged,
@@ -234,6 +244,9 @@ rather than hand-edited HTML:
 - **Check where the folder goes.** Avoid folders the repo checks against a manifest, such
   as a Storybook screenshot folder, and register the scripts with any unused-file checker
   the repo runs, or it will report them.
+
+When the page lives in the repo, pin the repo's built `index.html` instead of the copy in
+`/tmp`, as step 4 describes.
 
 Stage the files and draft the PR description, then stop for the user's go-ahead before
 committing.

@@ -466,6 +466,13 @@ the page full size by its absolute path:
 The directive must not sit inside a code block, or it shows as text. Outside bb, there is
 no preview: link the file by absolute path instead.
 
+When `bb impromptu-ui` is available, pin the full-size page once per thread, so it stays
+open while the review goes on. `bb impromptu-ui pins` shows what is already pinned:
+
+```bash
+bb impromptu-ui pin /tmp/show-me/<repo>-<number>/show-me.html --title "Show me: <repo>#<number>"
+```
+
 After the link, list anything you noticed that a reviewer would raise, as draft inline
 review comments: the file, the line at the head SHA, and the comment text. A stale
 reference the PR left behind, a commit message that does not match its diff, or a test that
