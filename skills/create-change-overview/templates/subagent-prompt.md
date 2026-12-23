@@ -15,6 +15,7 @@ Return one JSON object per item, in the shape of this example, and nothing else:
 
 - `oneLine` says what someone can do once the item lands, not what files it changes.
 - `acceptance` lists three to six end states someone could check, taken from the description where it has them and from the code where it doesn't.
+- `pieces` lists the components, functions, and files a reader would look for, most important first, usually two to five. Mark each `new` or `changed`, and say in `what` what it does now, not how the diff changed it.
 - Use only function, component, and procedure names you found in the code. Do not guess a name from the description.
 - `testing.tests[].checks` comes from each test's assertions. When you only read a test's name, add "(from the name only)".
 - `notCovered` lists behaviors the change has that none of its tests check, such as a permission check, an error, or an email.

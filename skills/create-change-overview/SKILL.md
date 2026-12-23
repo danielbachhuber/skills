@@ -82,6 +82,7 @@ descriptions and diffs and returns one JSON object per item in a fixed shape:
 | `who` | Who it is for, such as `member`, `moderator`, `admin`, or `none (internal)` |
 | `acceptance` | Three to six end states that are true once the item lands |
 | `added`, `addedCount` | The most important files the item adds, and how many it adds |
+| `pieces` | The components, functions, and files the item adds or changes, each with `status` (`new` or `changed`), `name`, and `what` (one line on what it does) |
 | `callChain` | The main new code path, as an indented tree |
 | `screens` | The stories or routes the item adds |
 | `notes` | Anything surprising, or an empty string |
@@ -121,7 +122,14 @@ are done.
 Install, start Storybook, and capture the stories for the main screens with Playwright.
 Trim white margins (ImageMagick's `magick -trim`) so the screens fill their frames.
 
+- **Before and After** are the one screen the change alters most, at phone width
+  (390px), taken at the base and at the finished change. Take the Before in a worktree
+  at the merge base (`git worktree add --detach /tmp/change-overview/wt-<name>-before
+  <base>`), from the same story or route as the After. When the story is new in the
+  change, use the closest story or route that exists at the base. A change that only
+  adds screens has no Before; show its After alone.
 - **Main screens** are the handful each kind of user, such as a member, a moderator, and an admin, sees first.
+  Take each at 390px and 1280px.
 - **Other states,** such as loading, empty, failed, and replaced, go in a collapsed
   "Other states (n)" group under the main screens.
 - **Emails and other output with no story** can be rendered from their templates with the
@@ -132,43 +140,84 @@ page.
 
 ## 4. Build the page
 
-Sections, in this order, with a fixed sidebar table of contents that links each one:
+The page opens with its source, then the sections in order, with a fixed sidebar table
+of contents that links each section.
 
-1. **Main screens.** The screenshots from step 3, labeled by who sees them.
-2. **Architecture.** One `flowchart LR` read left to right in layers: who calls, the
-   procedures or routes they call, the server code that handles them, and where data is
-   stored. Arrange it so few lines cross. Describe the system as it is after the change,
-   so the diagram still makes sense to someone who never sees the PRs.
+**The source, quoted at the top.** Under the title, quote what started the work, as it
+was written: the issue's text, the error report's message, the request from a person, or
+the user's question that started the thread. Name where each quote comes from, such as
+the issue's number or the error tracker and fault, with a link, and who wrote it. Then
+one line on what the investigation or the work found, such as the cause behind an error.
+Then the change's kind, base, and size, and a short paragraph on what it does. A reader
+who never saw the issue should know from the top why the change exists.
+
+1. **Main screens.** Open with the Before and After from step 3, side by side at 390px,
+   with a line under each on what it shows. A side-by-side pair at 1280px is too small to
+   read. Then the main screen at 1280px on its own, full width, then the other main
+   screens, labeled by who sees them.
+2. **Architecture.** One `sequenceDiagram` with `autonumber` that follows one run of the
+   main process, such as one payment from the tap on Pay to what the screen shows. Say on
+   the page which run it follows.
+   - Group the participants in `box`es by where they run, such as App, Server, and the
+     outside service.
+   - Give each participant a plain name with its code name under it:
+     `participant Pay as Pay button<br/>(PayButton)`.
+   - Put a `Note over` at the step that carries the change's key decision, such as "May
+     have been charged, so it stays pending".
+   - Follow one outcome only. The other outcomes go in section 3's table of what happens
+     when a step goes another way; say so above the diagram.
+
+   A `flowchart` of layers is hard to follow: its lines cross, and it shows two flows in
+   one picture. Describe the system as it is after the change, so the diagram still makes
+   sense to someone who never sees the PRs.
 3. **How it works, step by step.** For the feature's main process, such as a background
    job's run, a numbered strip of steps. Each step has a sentence, a screenshot, and its
    call stack. When a step has no screen of its own, show the closest one, such as a logs
    page or an error message, and say so in the caption. Follow the steps with a table of
-   what happens when each step fails. This replaces a state diagram plus a sequence
-   diagram, which readers have to combine in their heads.
+   what happens when each step goes another way, such as a failure or a different answer
+   from a service: what happens, where in the code, and what the user sees.
 4. **Call stacks.** Two or three main paths, function by function. Say on the page that
    they follow these paths and do not cover every file, and point to the per-item file
    lists, which do.
-5. **The change, item by item.** Every item from step 1, in the order step 1 lists them, grouped by
-   milestone when the team uses milestones, with a button that flips the order. Each row
-   shows the title and `oneLine`, with "Details ▾" on the right and a hover highlight so
-   it reads as something to open. Opened, it shows the acceptance list, the files by area
-   with frontend and backend marked, the call chain, and the testing block. Mark a row
-   "summary out of date" when `summarizedAt` no longer matches the item.
+5. **The change, item by item.** Every item from step 1. For areas of the code, show them
+   as a layer stack: one block per area, screens on top and storage at the bottom, with a
+   button that flips the order. For a stack of PRs or merged work, list the items in the
+   order step 1 lists them, grouped by milestone when the team uses milestones, in the
+   same blocks.
+   - **Color each block's left edge** by where the code runs: app, server, or docs and
+     stories. Give each block an icon, its title, and its folders.
+   - **Show its size as a bar** of lines added outside tests, lines added in tests, and
+     lines removed, in three colors, with the counts beside it, such as "6 files · +150
+     −4 (145 in tests)". Count a line as in tests when its file is a test, a test fixture,
+     or test setup. Explain the colors and tags once above the stack.
+   - **Under the heading, list the item's `pieces`,** each tagged NEW or CHANGED, with its
+     name and what it does, such as "NEW `ErrorBadge` icon and label in the error badge
+     style; sends app:error_show".
+   - **The block opens** to the acceptance list, the files with added or changed and their
+     line counts, the call chain, and the testing block. Put "Details ▾" on the right and
+     a hover highlight so it reads as something to open.
+   - Mark a block "summary out of date" when `summarizedAt` no longer matches the item.
 6. **Testing strategy.** Test counts, failures, and line coverage per suite, measured on
    the finished change. Then a table with a row per kind of test (server, client,
    Storybook, end-to-end, by hand): where it lives, what it checks, and the CI job that
    runs it. Then a table of what no test reaches. Keep it short: tables, not paragraphs.
    When coverage looks low for a reason, such as test-only pages counted in it, say why.
-7. **Where it touches the rest of the codebase.** The diff of every file outside the
+7. **Analytics,** when the change sends analytics events. A table with a row per event,
+   or per kind of one event: its name and the properties that tell its sends apart, what
+   sends it, when it is sent, and what a count of it means, such as "visits where at least
+   one payment was not confirmed". Under it, the other properties every send carries, and say
+   whether the change defines new events or only sends existing ones. Leave the section
+   out when the change sends none.
+8. **Where it touches the rest of the codebase.** The diff of every file outside the
    feature's own folders, collapsed per file and grouped by area, with tests and docs
    last. These are the changes a reviewer who owns the rest of the codebase cares about.
-8. **All files.** Every file the change touches against its base, as a folder tree.
+9. **All files.** Every file the change touches against its base, as a folder tree.
    Each folder shows its file count and lines added and removed. Top-level folders start
    open. A folder holding only one subfolder collapses into one row
    (`extensions/feature/` rather than three levels). Each file says added or changed, its
    line counts, and links to the items that touch it.
-9. **Acceptance criteria,** when the team tracks them: each criterion's status per
-   milestone (passes in CI, checked by hand, not checked). See below for finding them.
+10. **Acceptance criteria,** when the team tracks them: each criterion's status per
+    milestone (passes in CI, checked by hand, not checked). See below for finding them.
 
 Run the tests with coverage on the finished change, one suite at a time, before writing
 section 6: in the worktree from step 3, or, for uncommitted work, in the user's checkout
@@ -213,6 +262,30 @@ bb impromptu-ui pin <absolute path to the built overview.html> --title "Overview
 Pin it once per thread: `bb impromptu-ui pins` shows what is already pinned. After a
 rebuild, copy the page to thread storage again, but do not pin it again.
 
+### Review visual changes to the page with alternatives
+
+When the user's feedback on the page asks for a change to how a section looks or reads,
+such as "this diagram is hard to follow" or "this list is hard to parse", run a visual
+review round for it before you rebuild the page. Do this for every round of visual
+changes, not only the first.
+
+1. **Render the current version and 3 to 4 alternatives** of the section, as screenshots.
+   Build each alternative as a small page with the page's own styles and real data from
+   the change, such as a Mermaid diagram drawn three ways or the item list as a layer
+   stack, and screenshot it with Playwright in
+   `/tmp/change-overview/<name>/alts/`. The alternatives differ in form, such as a
+   sequence diagram against a flowchart, not in color or spacing.
+2. **Show them as a review card** with the current version first, one item per version,
+   each with its screenshot and a line on what it changes. Use the `impromptu-ui` skill
+   for the card, and the [iterate-design](../iterate-design/SKILL.md) skill for how to
+   render and compare the options. Without Impromptu UI, show the screenshots side by
+   side in chat.
+3. **Build the one the user picks** into the page, rebuild, check it in the three layouts,
+   and republish the card under the same key with the pick marked.
+
+A change to wording or data, such as a wrong count or a missing file, needs no round. Fix
+it and rebuild.
+
 ## 5. Keep it in the repo, when asked
 
 When the user wants the page kept up to date, such as on a draft PR that is never merged,
@@ -221,10 +294,10 @@ rather than hand-edited HTML:
 
 | Path | What it holds | Who writes it |
 | --- | --- | --- |
-| `overview.json` | The kind of change, its items in order with milestone groups, the branch or commit the screens come from, the stories to screenshot, the intro, and items to leave out | By hand |
-| `content/` | The architecture diagram, the step-by-step strip, the testing strategy, and the call stacks | By hand |
+| `overview.json` | The kind of change, its items in order with milestone groups, the branch or commit the screens come from and the base for the Before, the stories to screenshot, the quoted source and intro, and items to leave out | By hand |
+| `content/` | The architecture diagram, the step-by-step strip, the testing strategy, the analytics table, and the call stacks | By hand |
 | `data/summaries/<item>.json` | One summary per item in step 2's shape, with `summarizedAt` | Claude |
-| `data/` (the rest) | Titles, line counts, review state, head commits, each item's files, the diff outside the feature's folders | `scripts/fetch-data.mjs` |
+| `data/` (the rest) | Titles, line counts split into tests and the rest, review state, head commits, each item's files, the diff outside the feature's folders | `scripts/fetch-data.mjs` |
 | `data/tests.json` | Test counts, failures, and coverage on the finished change | `scripts/measure-tests.mjs` |
 | `screenshots/` | One image per story, plus rendered emails | `scripts/take-screenshots.mjs` |
 | `index.html` | The page, with screenshots linked by relative path | `scripts/build.mjs` |
@@ -275,9 +348,15 @@ gist's link can open it, which matters when the page holds a private repo's diff
 | Building before telling the user about a branch with no PR or missing testing steps | Report the change's shape first. It is often the answer to why the change is hard to follow. |
 | Subagents and every section for a small change | Size the page in step 1. Write small summaries yourself and leave out sections that repeat each other. |
 | Newest PR first in a stack | Bottom of the stack first, with a button to flip it. |
-| A state diagram and a sequence diagram for one process | One numbered strip of steps, each with a screenshot and a call stack. |
+| A state diagram and a sequence diagram for one process in section 3 | One numbered strip of steps, each with a screenshot and a call stack. Section 2's one sequence diagram follows a single run; other outcomes go in section 3's table. |
+| A `flowchart` of layers for the architecture | One `autonumber` sequence diagram of one run, participants boxed by where they run, with a Note at the key decision. |
+| Opening the page with a summary of the change | Quote the issue, error, or question that started the work, then one line on what was found. |
+| A Before and After side by side at 1280px | Put the pair at 390px, then the wide screenshot on its own. |
+| Section 5 as rows of text | A layer stack: one colored block per area with its folders, a size bar split by test lines, and its NEW and CHANGED pieces. |
+| Leaving out the analytics a change sends | An Analytics section with each event, when it is sent, and what a count of it means. |
+| Changing how a section looks without showing options | A review card with the current version first and 3 to 4 alternatives as screenshots. |
 | Call stacks presented as if they cover the whole change | Say which paths they follow, and point to the per-item file lists. |
-| Rows that do not look like they open | "Details ▾" on each row and a hover highlight. |
+| Blocks that do not look like they open | "Details ▾" on each block and a hover highlight. |
 | A verbose testing section | Counts and coverage, then two tables: kinds of test, and what no test reaches. |
 | Function names from a subagent's summary, unchecked | Check the change-wide call stacks against the code; say which per-item chains you spot-checked. |
 | Running Storybook or the tests in the user's checkout without asking | Use a worktree, or ask first when the work is uncommitted. |

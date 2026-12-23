@@ -8,6 +8,11 @@
   ],
   "added": ["<path/to/the/most/important/new/file.tsx>"],
   "addedCount": 0,
+  "pieces": [
+    { "status": "<new | changed>",
+      "name": "<A component, function, or file the item adds or changes, such as ErrorBadge>",
+      "what": "<One line on what it does, such as 'icon and label in the error badge style; sends app:error_show'>" }
+  ],
   "callChain": "<EntryComponent (path/to/file.tsx)>\n  <useHook -> procedure.name>\n    <serverHandler (path/to/handler.ts)>",
   "screens": ["<file.stories.tsx › StoryName, or a route>"],
   "notes": "<Anything surprising, or an empty string.>",
