@@ -1,10 +1,10 @@
 {
-  "number": 0,
-  "title": "<The PR's title, or the branch name for a branch with no PR>",
-  "oneLine": "<What the PR makes possible, in 25 words at most.>",
+  "number": "<The PR's number, or null for an area, commit, or branch>",
+  "title": "<The PR's title, the area's name, or the branch name for a branch with no PR>",
+  "oneLine": "<What the item makes possible, in 25 words at most.>",
   "who": "<member | moderator | admin | none (internal)>",
   "acceptance": [
-    "<An end state that is true once the PR lands, such as 'An expired coupon code is refused with \"This code has expired.\"'>"
+    "<An end state that is true once the item lands, such as 'An expired coupon code is refused with \"This code has expired.\"'>"
   ],
   "added": ["<path/to/the/most/important/new/file.tsx>"],
   "addedCount": 0,
@@ -12,7 +12,7 @@
   "screens": ["<file.stories.tsx › StoryName, or a route>"],
   "notes": "<Anything surprising, or an empty string.>",
   "testing": {
-    "strategy": "<One sentence on how the PR tests its change.>",
+    "strategy": "<One sentence on how the item tests its change.>",
     "tests": [
       { "kind": "<server | client | storybook | e2e | manual>",
         "file": "<path/to/file.test.ts>",
@@ -20,5 +20,5 @@
     ],
     "notCovered": ["<A behavior the change has that no test checks.>"]
   },
-  "summarizedAt": "<The PR's head commit SHA when this was written>"
+  "summarizedAt": "<The PR's head commit SHA, the commit's SHA, or the hash of the area's diff, when this was written>"
 }

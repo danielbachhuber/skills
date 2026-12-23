@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: Use only when the user asks to be shown a pull request or a stack of pull requests visually, such as "show me #123", "/show-me <PR>", "help me understand <Person>'s stack", or a request for a visual version, map, or overview page of a PR's or a stack's changes, whether they change the UI, the server, or both, including a page of what the tests cover and do not cover. Not for ordinary code reviews or PR descriptions unless the user asks for the page.
+description: Use only when the user asks to be shown a pull request visually, such as "show me #123", "/show-me <PR>", or a request for a visual version or map of a PR's changes, whether they change the UI, the server, or both, including a page of what the tests cover and do not cover. Not for ordinary code reviews or PR descriptions unless the user asks for the page. For the big picture of a large PR, a stack, a branch, uncommitted work, or a feature already merged, use create-change-overview.
 argument-hint: <PR number or URL>
 ---
 
@@ -26,9 +26,9 @@ The page goes in bb's thread storage and is shown inline. Nothing is committed o
 and nothing is checked out into the user's own working copy. Running tests for coverage
 uses a temporary worktree under `/tmp`.
 
-For a stack of pull requests rather than one, follow [stack.md](stack.md) instead. It
-builds one page for the whole stack, and covers keeping that page in the repo and sharing
-a rendered copy when the user asks.
+For the big picture of a stack of pull requests, a large PR, a branch, uncommitted work,
+or a feature already merged, use [create-change-overview](../create-change-overview/SKILL.md) instead. It builds
+one page for the whole change, and can keep that page in the repo.
 
 ## 1. Fetch
 
