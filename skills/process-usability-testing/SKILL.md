@@ -567,9 +567,9 @@ Also list the open milestones (`gh api 'repos/<owner>/<repo>/milestones?state=op
 each one's title and description; when a description is empty, judge the milestone by the
 issues already in it) and who can be assigned
 (`gh api repos/<owner>/<repo>/assignees --jq '.[].login'`). Suggest a milestone for each
-issue, the one whose goal the problem blocks or belongs to, and an assignee when the
-repository's instructions or recent issues in that milestone make one clear. Leave either
-out when nothing fits rather than guess.
+issue, the one whose goal the problem blocks or belongs to, and leave it out when nothing
+fits rather than guess. Don't suggest an assignee: ask, and file the issue unassigned
+unless the user names one.
 
 Each card:
 
@@ -584,11 +584,11 @@ Each card:
   Check the draft's quotes with `check_quotes.py --timed-only`, since an issue often
   quotes the app's own text without a timestamp.
 - `note` with the placeholder "What to change in the issue, milestone, or assignee".
-- Badges with the suggested milestone and assignee, and a line in the `summary` saying
-  why that milestone.
+- A badge with the suggested milestone, a line in the `summary` saying why that
+  milestone, and a line asking who to assign it to, if anyone, listing who can be assigned.
 - Two buttons, in the view's `actions` field: **Create issue** (primary), whose text asks you to file `{draft}` with the
-  card's title in the named repository, with the suggested milestone and assignee unless
-  `{note}` changes them, and **Revise** (`repeat: true`), whose text asks you
+  card's title in the named repository, with the suggested milestone unless `{note}`
+  changes it, assigned only to someone `{note}` names, and **Revise** (`repeat: true`), whose text asks you
   to revise the draft as `{note}` says. After a revision, publish the card again with the
   new draft. After filing, publish it complete with the issue's link as its `url`, and
   link the issue from its problem in the snapshot.
