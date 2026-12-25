@@ -7,7 +7,7 @@
 - how <its main process> happens, step by step, and what happens when a step fails
 - the call stacks for <two or three main paths>
 - each <PR in the stack, bottom first, merged PR, or area of the code> with what it makes possible, what's true once it lands, its files, its main call path, and its tests
-- the testing strategy for the whole change, and what no test reaches
+- the testing strategy for the whole change: coverage of the changed lines, and what each test asserts
 - the diff of every file outside <the feature>'s own folders, and every file the change touches
 - <the status of every criterion in the acceptance criteria <sheet or doc>, when there is one>
 
@@ -21,7 +21,7 @@ To read it, <open the [rendered copy](https://gistpreview.github.io/?<gist id>),
 | `content/` | The architecture diagram, the step-by-step strip, the testing strategy, and the call stacks | By hand |
 | `data/summaries/<item>.json` | One summary per item, with what it describes in `summarizedAt` | Claude, from the descriptions and code |
 | `data/` (the rest) | Titles, line counts, review state, head commits, each item's files, and the diff outside <the feature>'s folders | `scripts/fetch-data.mjs` |
-| `data/tests.json` | Test counts, failures, and coverage on the finished change | `scripts/measure-tests.mjs` |
+| `data/tests.json` | Suite results, coverage of the changed lines, and each test file's tests with what they assert, on the finished change | `scripts/measure-tests.mjs`, with the assertions by hand |
 | `screenshots/` | One image per story in `overview.json` | `scripts/take-screenshots.mjs` |
 | `index.html` | The page | `scripts/build.mjs` |
 
@@ -60,7 +60,7 @@ Run these from the repo root with `gh` signed in.
    node <folder>/scripts/take-screenshots.mjs http://localhost:6006 /tmp/<feature>-head
    ```
 
-5. If the tests changed, measure them again in the same worktree:
+5. If the code or the tests changed, measure them again in the same worktree, so the changed-line coverage and each layer's line counts match the code:
 
    ```bash
    node <folder>/scripts/measure-tests.mjs /tmp/<feature>-head

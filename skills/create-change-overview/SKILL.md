@@ -141,7 +141,10 @@ page.
 ## 4. Build the page
 
 The page opens with its source, then the sections in order, with a fixed sidebar table
-of contents that links each section.
+of contents that links each section. Every section has a number, in the sidebar and in
+its heading, and the numbers follow the order on the page. Leaving out a section, such as
+Analytics for a change that sends no events, or adding one renumbers the sections after
+it, so the page never skips a number or shows a section without one.
 
 **The source, quoted at the top.** Under the title, quote what started the work, as it
 was written: the issue's text, the error report's message, the request from a person, or
@@ -197,11 +200,29 @@ who never saw the issue should know from the top why the change exists.
      line counts, the call chain, and the testing block. Put "Details ▾" on the right and
      a hover highlight so it reads as something to open.
    - Mark a block "summary out of date" when `summarizedAt` no longer matches the item.
-6. **Testing strategy.** Test counts, failures, and line coverage per suite, measured on
-   the finished change. Then a table with a row per kind of test (server, client,
-   Storybook, end-to-end, by hand): where it lives, what it checks, and the CI job that
-   runs it. Then a table of what no test reaches. Keep it short: tables, not paragraphs.
-   When coverage looks low for a reason, such as test-only pages counted in it, say why.
+6. **Testing strategy.** What the tests check and how much of the change they reach,
+   measured on the finished change.
+   - **One line of suite results,** not a table, such as "The app passes 412 tests. The
+     server passes." When a suite's failures have nothing to do with the change, say so
+     plainly, such as tests that time out on a shared database and pass when run alone.
+     Say what the check mark below means in the same line.
+   - **Coverage of the changed lines.** A table with a row per changed code file, leaving
+     out tests and stories: the statements and branches covered among only the lines the
+     change adds or edits, as "14/15 · 93%", with a total row. A "Not reached" column
+     names each line no test reaches and what it is, such as "Line 22: a refund with no
+     order yet". Compute it with
+     [changed-coverage.py](templates/changed-coverage.py), which intersects each suite's
+     `coverage-final.json` with `git diff -U0` against the merge base, plus every line of
+     untracked files. Leave out whole-file coverage, which counts code the change never
+     touched.
+   - **The tests, and what they assert.** One block per test file, grouped by kind: Unit,
+     Component, Integration, Scenario, Visual. Each block is a table of the test's name
+     and what it asserts, written as input → result, such as "payment service 500 →
+     **502**, log `pending`; the next charge → **409**". Include unchanged tests that
+     reach the change, and mark them "(unchanged)". A check mark (✔) marks a test you
+     confirmed by undoing the code it covers and watching it fail. Above a scenarios
+     file's table, say how many of its scenarios fail for each undo, such as "Undoing the
+     server keeping the payment pending fails 3 of the 4".
 7. **Analytics,** when the change sends analytics events. A table with a row per event,
    or per kind of one event: its name and the properties that tell its sends apart, what
    sends it, when it is sent, and what a count of it means, such as "visits where at least
@@ -221,8 +242,15 @@ who never saw the issue should know from the top why the change exists.
 
 Run the tests with coverage on the finished change, one suite at a time, before writing
 section 6: in the worktree from step 3, or, for uncommitted work, in the user's checkout
-after asking, as in step 3. If a suite needs a service you cannot confirm is local, ask
+after asking, as in step 3. Have each suite write istanbul's `coverage-final.json` (the
+`json` reporter) to a folder of its own, such as `coverage/<suite>/`, for
+`changed-coverage.py` to read. If a suite needs a service you cannot confirm is local, ask
 first.
+
+When the code changes after the page is built, such as a fix made while the user reads
+it, bring the page's numbers up to date before rebuilding: rerun coverage and the
+changed-line table, recount each layer's lines in section 5, and add any new pieces to
+section 5's layers.
 
 ### Find the acceptance criteria
 
@@ -298,7 +326,7 @@ rather than hand-edited HTML:
 | `content/` | The architecture diagram, the step-by-step strip, the testing strategy, the analytics table, and the call stacks | By hand |
 | `data/summaries/<item>.json` | One summary per item in step 2's shape, with `summarizedAt` | Claude |
 | `data/` (the rest) | Titles, line counts split into tests and the rest, review state, head commits, each item's files, the diff outside the feature's folders | `scripts/fetch-data.mjs` |
-| `data/tests.json` | Test counts, failures, and coverage on the finished change | `scripts/measure-tests.mjs` |
+| `data/tests.json` | Suite results, coverage of the changed lines, and each test file's tests with what they assert, on the finished change | `scripts/measure-tests.mjs`, with the assertions by hand |
 | `screenshots/` | One image per story, plus rendered emails | `scripts/take-screenshots.mjs` |
 | `index.html` | The page, with screenshots linked by relative path | `scripts/build.mjs` |
 
@@ -357,7 +385,9 @@ gist's link can open it, which matters when the page holds a private repo's diff
 | Changing how a section looks without showing options | A review card with the current version first and 3 to 4 alternatives as screenshots. |
 | Call stacks presented as if they cover the whole change | Say which paths they follow, and point to the per-item file lists. |
 | Blocks that do not look like they open | "Details ▾" on each block and a hover highlight. |
-| A verbose testing section | Counts and coverage, then two tables: kinds of test, and what no test reaches. |
+| A testing section of suite counts or whole-file coverage | One line of suite results, coverage of only the changed lines with what each missed line is, and each test file's tests with what they assert. |
+| A section with no number, or a skipped number | Number every section in the sidebar and its heading, and renumber when one is left out or added. |
+| Page numbers left from before the code changed | Rerun coverage, recount section 5's lines, and add new pieces to its layers. |
 | Function names from a subagent's summary, unchecked | Check the change-wide call stacks against the code; say which per-item chains you spot-checked. |
 | Running Storybook or the tests in the user's checkout without asking | Use a worktree, or ask first when the work is uncommitted. |
 | Diffing a branch against the tip of `origin/main` | Diff against the merge base, or the branch shows main's later commits as removals. |
